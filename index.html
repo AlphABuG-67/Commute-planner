@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Commute Planner</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mu:#6b7280;--bd:#e3e6ea;--ac:#2563eb;--H:#dbeafe;--O:#dcfce7;--T:#fde68a;--N:#fdba74;--wa:#c2410c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111418;--card:#1b2026;--tx:#e8eaed;--mu:#9aa3ad;--bd:#2c333b;--ac:#60a5fa;--H:#1e3a5f;--O:#14532d;--T:#854d0e;--N:#9a3412;--wa:#fdba74;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111418;--card:#1b2026;--tx:#e8eaed;--mu:#9aa3ad;--bd:#2c333b;--ac:#60a5fa;--H:#1e3a5f;--O:#14532d;--T:#854d0e;--N:#9a3412;--wa:#fdba74;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0 auto;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:10px 12px 60px;max-width:560px}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bar h1{font-size:18px;margin:0;flex:1}.bar small{display:block;color:var(--mu);font-weight:400;font-size:12px}
+.ib{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 12px;font:inherit;font-size:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.dn,.wk{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.dn{font-size:11px;color:var(--mu);margin-bottom:2px}
+.wk{border-radius:10px;margin-bottom:4px;padding:3px}
+.wk.H{background:var(--H)}.wk.O{background:var(--O)}
+.c{padding:4px 0;border-radius:8px;border:2px solid transparent;cursor:pointer}
+.c.tv{background:var(--T)}.c.nb{background:var(--N)}.c.sel{border-color:var(--ac)}
+.c span{font-size:14px;display:block}.c .o{opacity:.35}.c .t{font-weight:800;text-decoration:underline}
+.c i{display:block;font-size:10px;font-style:normal;height:12px}
+.lg{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mu);margin-top:8px}
+.lg b{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.row>label{flex:1;min-width:100px;font-size:12px;color:var(--mu)}
+select,input,textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;margin-top:2px}
+.seg{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.seg button,.btn{flex:1;padding:9px 4px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;font:inherit;font-weight:600}
+.seg button.on,.btn.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+.btn{width:100%;margin-top:8px}
+.mu{color:var(--mu);font-size:13px}.warn{color:var(--wa);font-weight:600;font-size:14px}
+.bx{margin-top:10px;padding:10px;border-radius:10px;background:var(--bg);border:1px solid var(--bd);font-size:14px}
+h3{margin:14px 0 4px;font-size:15px}
+.ck{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:600}.ck input{width:20px;height:20px;margin:0}
+#ov,#pop{position:fixed;inset:0;display:none;z-index:20}
+#ov{background:rgba(0,0,0,.45)}
+#pop{background:rgba(0,0,0,.55);z-index:30;align-items:center;justify-content:center;padding:20px}
+#pop.on{display:flex}#pop .card{width:100%;max-width:380px;margin:0}
+#dr{position:fixed;top:0;bottom:0;left:0;width:88%;max-width:360px;background:var(--bg);z-index:21;transform:translateX(-105%);transition:transform .2s;overflow-y:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(20px + env(safe-area-inset-bottom,0px));border-right:1px solid var(--bd)}
+body.open #dr{transform:none}body.open #ov{display:block}
+.tr{padding:8px 0;border-bottom:1px solid var(--bd)}.tr b{font-size:14px}
+a{color:var(--ac)}
+</style></head><body>
+<div class="bar"><button class="ib" onclick="dr(1)" aria-label="Menu">☰</button><h1 id="hd"></h1></div>
+<div id="app"></div>
+<div id="ov" onclick="dr(0)"></div><div id="dr"></div><div id="pop"></div>
+<script>
+var D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],SH={Day:['09:00','18:00'],Evening:['14:00','23:00'],Night:['22:00','07:00'],Off:['','']},CITY=['Chennai','Bangalore','Thalassery','Other'];
+var TR={
+ 'Chennai → Thalassery':[['12601','Mangalore Mail','MAS 20:10','TLY 08:33 +1'],['16159','Mangalore Express','MS (Egmore) 23:10','TLY 15:19 +1'],['12685','MAS–MAQ SF Express','MAS','time to confirm'],['22637','West Coast Express','MAS','time to confirm']],
+ 'Thalassery → Chennai':[['12602','Chennai Mail','TLY 16:20','MAS 06:10 +1'],['12686','MAQ–MAS SF Express','TLY 19:20','MAS 08:05 +1'],['16160','Chennai Express','TLY 09:25','MS (Egmore) ~03:35 +1'],['22638','West Coast Express','TLY ~02:05','MAS ~16:00']]};
+var S={cur:null,profiles:[]},sel=null,mo=0,dir='Chennai → Thalassery';
+try{var r=localStorage.getItem('wcp3');if(r)S=JSON.parse(r)}catch(e){}
+function save(){try{localStorage.setItem('wcp3',JSON.stringify(S))}catch(e){}}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function pd(s){var a=s.split('-');return new Date(+a[0],a[1]-1,+a[2])}
+function add(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
+function sun(d){return add(d,-d.getDay())}
+function fmt(d){return D[d.getDay()]+' '+d.getDate()+' '+d.toLocaleString('en',{month:'short'})}
+function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function mk(n,c){return{id:'p'+Date.now(),name:n,company:c,anchor:ymd(sun(new Date())),asked:'',routes:[{a:'Chennai',b:'Thalassery'}],saved:[],notes:{},trips:{},work:{shift:'Day',start:'09:00',end:'18:00',days:[1,2,3,4,5]},travel:[0,6]}}
+if(!S.profiles.length){S.profiles.push(mk('Me','Axiom'));S.cur=S.profiles[0].id;save()}
+function P(){var p=S.profiles.filter(function(p){return p.id===S.cur})[0]||S.profiles[0];if(!p.routes){p.routes=[{a:'Chennai',b:'Thalassery'}];p.saved=[]}return p}
+function dirs(){var o=[];P().routes.forEach(function(r){o.push(r.a+' → '+r.b,r.b+' → '+r.a)});return o}
+function cities(){var s=[];P().routes.forEach(function(r){[r.a,r.b].forEach(function(c){if(s.indexOf(c)<0)s.push(c)})});s.push('Other');return s}
+function addRoute(){var a=g('ra').trim(),b=g('rb').trim();if(!a||!b)return;P().routes.push({a:a,b:b});dir=a+' → '+b;save();drawer();render()}
+function delRoute(i){if(P().routes.length<2)return;P().routes.splice(i,1);save();drawer();render()}
+function addTrain(){var no=g('tn').trim(),nm=g('tm').trim();if(!no&&!nm)return;P().saved.push({r:dir,no:no,name:nm,dep:g('tdp'),arr:g('tar')});save();drawer()}
+function delTrain(i){P().saved.splice(i,1);save();drawer()}
+function routeUI(){var p=P(),h='<h3>My routes</h3>'+p.routes.map(function(r,i){return'<div class="tr"><b>'+esc(r.a)+' ⇄ '+esc(r.b)+'</b> <button class="x" onclick="delRoute('+i+')">✕</button></div>'}).join('');
+ h+='<div class="row"><label>From<input id="ra" placeholder="Chennai"></label><label>To<input id="rb" placeholder="Bangalore"></label></div><button class="btn" onclick="addRoute()">+ Add route (works both ways)</button>';
+ var ds=dirs();if(ds.indexOf(dir)<0)dir=ds[0]||'';
+ return h+'<h3>Backup trains</h3><label class="mu">Direction<select onchange="setDir(this.value)">'+ds.map(function(k){return'<option'+(k===dir?' selected':'')+'>'+esc(k)+'</option>'}).join('')+'</select></label>'}
+function trainList(){if(!dir)return'';var p=P(),k=dir.toLowerCase(),b=[];Object.keys(TR).forEach(function(x){if(x.toLowerCase()===k)b=TR[x]});
+ var h=b.map(function(t){return'<div class="tr"><b>'+t[0]+' '+t[1]+'</b><div class="mu">'+t[2]+' → '+t[3]+'</div></div>'}).join('');
+ p.saved.forEach(function(t,i){if(t.r.toLowerCase()===k)h+='<div class="tr"><b>'+esc(t.no)+' '+esc(t.name)+'</b> <button class="x" onclick="delTrain('+i+')">✕</button><div class="mu">'+esc(t.dep)+' → '+esc(t.arr)+' · saved by you</div></div>'});
+ var pr=dir.split(' → '),sl=function(s){return encodeURIComponent(s.trim().toLowerCase().replace(/\s+/g,'-'))};
+ if(!h)h='<div class="mu" style="margin-top:6px">No trains saved for this route yet.</div>';
+ h+='<a class="btn" style="display:block;text-align:center;text-decoration:none" href="https://www.ixigo.com/by-train-rail/'+sl(pr[0])+'-to-'+sl(pr[1])+'-by-train" target="_blank" rel="noopener">🔎 Find trains for this route</a>';
+ h+='<div class="row"><label>Train no.<input id="tn"></label><label>Name<input id="tm"></label></div><div class="row"><label>Departs<input id="tdp" placeholder="MAS 20:10"></label><label>Arrives<input id="tar" placeholder="BNC 04:30 +1"></label></div><button class="btn" onclick="addTrain()">+ Save train to this route</button>';
+ return h}
+function typ(m){var n=Math.round((pd(m)-pd(P().anchor))/6048e5);return(((n%2)+2)%2===0)?'Office':'Home'}
+function setType(m,t){P().anchor=t==='Office'?m:ymd(add(pd(m),7));P().asked=ymd(sun(new Date()));save();popClose();render()}
+function skip(){P().asked=ymd(sun(new Date()));save();popClose()}
+function tday(){var t=new Date();t.setHours(0,0,0,0);return t}
+function isTravel(d){return P().travel.indexOf(d.getDay())>-1}
+function trip(d){return P().trips[ymd(d)]||{}}
+function dirOf(d){var t=typ(ymd(sun(d))),st=d.getDay()<=3;return(t==='Office')===st?'Go to '+P().routes[0].a:'Return home'}
+function chance(d){var left=Math.round((d-tday())/864e5);if(left<0)return null;var a=Math.min(left,60),p=a>=45?88:a>=30?72:a>=15?52:a>=7?30:15;if(d.getDay()===5||d.getDay()===0)p-=10;return{left:left,a:a,p:Math.max(p,5)}}
+function dr(o){document.body.classList.toggle('open',!!o);if(o)drawer()}
+function pick(id){S.cur=id;save();dr(0);sel=null;render()}
+function addP(){var n=g('pn').trim();if(!n)return;var p=mk(n,g('pc').trim());S.profiles.push(p);S.cur=p.id;save();dr(0);render();popup()}
+function delP(){if(S.profiles.length<2)return;S.profiles=S.profiles.filter(function(p){return p.id!==S.cur});S.cur=S.profiles[0].id;save();dr(0);render()}
+function setDir(d){dir=d;drawer()}
+function setWork(k,v){var w=P().work;w[k]=v;if(k==='shift'){w.start=SH[v][0];w.end=SH[v][1]}save();drawer()}
+function tgl(k,i){var a=k==='days'?P().work.days:P().travel,x=a.indexOf(i);x>-1?a.splice(x,1):a.push(i);save();drawer();render()}
+function dayBtns(k,a){return'<div class="seg">'+D.map(function(x,i){return'<button class="'+(a.indexOf(i)>-1?'on':'')+'" onclick="tgl(\''+k+'\','+i+')">'+x+'</button>'}).join('')+'</div>'}
+function drawer(){var p=P(),w=p.work;
+ var h='<div class="nav"><b style="font-size:17px">Menu</b><button class="ib" onclick="dr(0)">✕</button></div><h3>Profile</h3>'+S.profiles.map(function(q){return'<button class="btn'+(q.id===S.cur?' p':'')+'" onclick="pick(\''+q.id+'\')">'+esc(q.name)+(q.company?' · '+esc(q.company):'')+'</button>'}).join('');
+ h+='<div class="row"><label>Name<input id="pn"></label><label>Company<input id="pc"></label></div><button class="btn" onclick="addP()">+ Add profile</button>';
+ if(S.profiles.length>1)h+='<button class="btn" onclick="delP()">Delete current profile</button>';
+ h+='<h3>Working hours (all weeks)</h3><div class="row"><label>Shift<select onchange="setWork(\'shift\',this.value)">'+Object.keys(SH).map(function(k){return'<option'+(k===w.shift?' selected':'')+'>'+k+'</option>'}).join('')+'</select></label>';
+ if(w.shift!=='Off')h+='<label>Start<input type="time" value="'+w.start+'" onchange="setWork(\'start\',this.value)"></label><label>End<input type="time" value="'+w.end+'" onchange="setWork(\'end\',this.value)"></label>';
+ h+='</div>';
+ if(w.shift!=='Off'&&w.end&&w.end<=w.start)h+='<div class="mu" style="margin-top:6px">🌙 Night shift: ends next morning at '+w.end+'.</div>';
+ h+='<h3>Working days</h3>'+dayBtns('days',w.days)+'<h3>Travel days</h3>'+dayBtns('travel',p.travel);
+ h+=routeUI();
+ h+=trainList();
+ h+='<div class="mu" style="margin-top:8px">Times are from public timetables. Confirm on IRCTC before booking. <a href="https://www.irctc.co.in" target="_blank" rel="noopener">Open IRCTC</a></div>';
+ document.getElementById('dr').innerHTML=h}
+function popup(){var p=P(),m=ymd(sun(new Date()));if(p.asked===m)return;
+ document.getElementById('pop').innerHTML='<div class="card"><b style="font-size:17px">Hi '+esc(p.name)+', is this week Home or Office?</b><div class="mu" style="margin-top:6px">Every other week will alternate from your answer.</div><button class="btn p" onclick="setType(\''+m+'\',\'Office\')">🏢 Office week</button><button class="btn p" onclick="setType(\''+m+'\',\'Home\')">🏠 Home week (work from home)</button><button class="btn" onclick="skip()">Ask me later</button></div>';
+ document.getElementById('pop').className='on'}
+function popClose(){document.getElementById('pop').className=''}
+function cal(){
+ var now=new Date(),f=new Date(now.getFullYear(),now.getMonth()+mo,1),last=new Date(f.getFullYear(),f.getMonth()+1,0),s=sun(f),td=tday(),h='';
+ h+='<div class="card"><div class="nav"><button class="ib" onclick="mo--;render()">‹</button><b>'+f.toLocaleString('en',{month:'long',year:'numeric'})+'</b><button class="ib" onclick="mo++;render()">›</button></div><div class="dn">'+D.map(function(d){return'<div>'+d+'</div>'}).join('')+'</div>';
+ while(s<=last){h+='<div class="wk '+(typ(ymd(s))==='Office'?'O':'H')+'">';
+  for(var i=0;i<7;i++){var d=add(s,i),k=ymd(d),tv=isTravel(d),bk=trip(d).booked,c='c'+(tv?(bk||d<td?' tv':' nb'):'')+(k===sel?' sel':'');
+   h+='<div class="'+c+'" onclick="sel=\''+k+'\';render()"><span class="'+(d.getMonth()!==f.getMonth()?'o':'')+(+d===+td?' t':'')+'">'+d.getDate()+'</span><i>'+(tv?(bk?'✓':'🚆'):'')+(P().notes[k]?'•':'')+'</i></div>'}
+  h+='</div>';s=add(s,7)}
+ h+='<div class="lg"><span><b style="background:var(--H)"></b>Home week</span><span><b style="background:var(--O)"></b>Office week</span><span><b style="background:var(--N)"></b>Book ticket</span><span><b style="background:var(--T)"></b>Travel/booked ✓</span></div></div>';
+ return h}
+function detail(){
+ if(!sel)return'<div class="card mu">Tap a date to see its week type, notes and booking info.</div>';
+ var d=pd(sel),m=ymd(sun(d)),t=typ(m),h='<div class="card"><b>'+fmt(d)+'</b> <span class="mu">· '+(t==='Office'?'🏢 Office week':'🏠 Work-from-home week')+'</span>';
+ h+='<div class="seg"><button class="'+(t==='Home'?'on':'')+'" onclick="setType(\''+m+'\',\'Home\')">Home week</button><button class="'+(t==='Office'?'on':'')+'" onclick="setType(\''+m+'\',\'Office\')">Office week</button></div>';
+ h+='<div class="row"><label>Notes for this day<textarea id="nt" rows="2" style="width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit" oninput="setNote(this.value)">'+esc(P().notes[sel])+'</textarea></label></div>';
+ if(isTravel(d)){var tr=trip(d),dd=dirOf(d),bd=add(d,-60),c=chance(d),left=c?c.left:-1;
+  h+='<div class="bx"><b>🚆 '+dd+'</b><div class="row"><label>Trip to<select onchange="setTrip(\'dest\',this.value)">'+cities().map(function(x){return'<option'+((tr.dest||(dd!=='Return home'?P().routes[0].a:P().routes[0].b))===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label></div>';
+  if(c){h+='<div style="margin-top:8px">📅 '+(bd>tday()?'<b>Book on '+fmt(bd)+'</b> (opens in '+Math.round((bd-tday())/864e5)+' days)':'<b>Booking is open now</b> (opened '+fmt(bd)+')')+'</div>';
+   h+='<div style="margin-top:6px">🎯 Chance of a confirmed seat: <b>~'+c.p+'%</b> <span class="mu">('+(left>60?'if you book on opening day':'booking today, '+left+' days ahead')+')</span></div>';
+   if(left<=7)h+='<div class="mu" style="margin-top:6px">Waitlisted? Tatkal opens the day before travel (10:00 AC, 11:00 sleeper).</div>';
+   h+='<div class="mu" style="margin-top:6px">A rough estimate from how early you book. It is not live IRCTC data.</div>'}
+  else h+='<div class="mu" style="margin-top:8px">This date has passed.</div>';
+  h+='<label class="ck"><input type="checkbox" '+(tr.booked?'checked':'')+' onchange="setTrip(\'booked\',this.checked)">Ticket booked</label></div>'}
+ return h+'</div>'}
+function g(i){return document.getElementById(i).value}
+function setNote(v){var n=P().notes;if(v.trim())n[sel]=v;else delete n[sel];save()}
+function setTrip(k,v){var t=P().trips;t[sel]=Object.assign(t[sel]||{},{[k]:v});save();if(k==='booked')render()}
+function render(){var p=P();document.getElementById('hd').innerHTML='Commute Planner<small>'+esc(p.name)+(p.company?' · '+esc(p.company):'')+'</small>';
+ document.getElementById('app').innerHTML=cal()+detail()}
+render();popup();
+</script></body></html>

@@ -41,10 +41,33 @@ h3{margin:14px 0 4px;font-size:15px}
 body.open #dr{transform:none}body.open #ov{display:block}
 .tr{padding:8px 0;border-bottom:1px solid var(--bd)}.tr b{font-size:14px}
 a{color:var(--ac)}
+.mi{display:block;width:100%;text-align:left;padding:14px;margin-top:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;font:inherit}.mi b{display:block;font-size:16px}
+.dg{background:#dc2626!important;color:#fff!important;border-color:#dc2626!important}
+#dm,#cf{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:40;align-items:flex-end;justify-content:center}#dm.on,#cf.on{display:flex}#cf{align-items:center;z-index:50}
+.sheet{background:var(--bg);color:var(--tx);width:100%;max-width:560px;max-height:88vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom,0px));position:relative}
+.sheet.mid{border-radius:18px;margin:0 14px;max-height:none}.sheet .card{border:0;padding:0;margin:0;background:none}.sheet .card>b:first-child{padding-right:44px}.x2{position:absolute;top:10px;right:10px}
+#ts{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#166534;color:#fff;padding:10px 16px;border-radius:99px;z-index:60;display:none;font-weight:600}#ts.on{display:block}
+.al{background:var(--N);border-radius:10px;padding:10px;margin-bottom:10px;font-size:14px;font-weight:600}
+.c.bk{background:#86efac;color:#052e16}.mu{font-size:14px}.btn,.seg button,.ib{min-height:44px}
+@media (prefers-color-scheme:dark){.c.bk{background:#166534;color:#fff}}
+
+:root{--bg:#eef5f8;--ac:#0f766e;--H:#cfe6ff;--O:#c9f3dc;--bd:#d5e3ea}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1622;--card:#132235;--bd:#223650;--ac:#2dd4bf;--H:#1c3d66;--O:#155e4b;--T:#854d0e;--N:#9a3412;--mu:#9fb3c8}}
+body{padding-bottom:92px!important}
+#hero{position:relative;height:120px;border-radius:16px;overflow:hidden;margin-bottom:10px;cursor:pointer}#hero svg{position:absolute;inset:0;width:100%;height:100%}
+#hero .bar{position:absolute;top:0;left:0;right:0;padding:10px;margin:0}#hero .bar h1{color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}#hero .bar h1 small{color:#d1f5ee}
+.tn{animation:rn 16s linear infinite}#hero.fast .tn{animation-duration:3s}@keyframes rn{from{transform:translateX(-220px)}to{transform:translateX(620px)}}
+.bel{position:relative}.bdg{position:absolute;top:-4px;right:-4px;background:#dc2626;color:#fff;border-radius:99px;font-size:11px;min-width:18px;padding:0 4px;display:none;font-family:inherit}
+#bt{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px);z-index:15;max-width:560px;margin:0 auto}
+#bt button{flex:1;border:0;background:none;color:var(--tx);font:inherit;font-size:20px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center}#bt small{font-size:11px;color:var(--mu)}#bt .bdg{right:28%;top:6px}
+#nf{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:45;align-items:flex-end;justify-content:center}#nf.on{display:flex}
+.nt{padding:10px 0;border-bottom:1px solid var(--bd)}.nt.un{font-weight:700}.nt.un:before{content:'\25CF ';color:#dc2626}
+.c em{display:block;font-size:10px;font-style:normal;height:12px;letter-spacing:1px}.c em b{color:#15803d}
+@media (prefers-color-scheme:dark){.c em b{color:#4ade80}}
 </style></head><body>
-<div class="bar"><button class="ib" onclick="dr(1)" aria-label="Menu">☰</button><h1 id="hd"></h1></div>
+<div id="hero" onclick="zoom(event)"><svg viewBox="0 0 560 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3a5b"/><stop offset="1" stop-color="#2a9d8f"/></linearGradient><pattern id="wn" width="9" height="11" patternUnits="userSpaceOnUse"><rect x="2" y="3" width="4" height="5" rx="1" fill="#fde68a" opacity=".85"/></pattern></defs><rect width="560" height="120" fill="url(#sk)"/><circle cx="480" cy="30" r="14" fill="#fef3c7" opacity=".9"/><g id="bd" fill="#0f4c5c"><rect x="20" y="52" width="46" height="56"/><rect x="74" y="34" width="38" height="74"/><rect x="190" y="44" width="52" height="64"/><rect x="330" y="28" width="40" height="80"/><rect x="420" y="48" width="60" height="60"/><rect x="500" y="40" width="44" height="68"/></g><g fill="url(#wn)"><rect x="20" y="52" width="46" height="56"/><rect x="74" y="34" width="38" height="74"/><rect x="190" y="44" width="52" height="64"/><rect x="330" y="28" width="40" height="80"/><rect x="420" y="48" width="60" height="60"/><rect x="500" y="40" width="44" height="68"/></g><g fill="#16384a"><rect x="122" y="64" width="56" height="44"/><rect x="256" y="58" width="62" height="50"/><rect x="380" y="68" width="34" height="40"/></g><rect y="104" width="560" height="16" fill="#10242f"/><rect y="103" width="560" height="3" fill="#94a3b8"/><g class="tn"><rect x="0" y="86" width="48" height="17" rx="5" fill="#e11d48"/><rect x="36" y="82" width="12" height="6" fill="#be123c"/><rect x="52" y="86" width="42" height="17" rx="3" fill="#f1f5f9"/><rect x="98" y="86" width="42" height="17" rx="3" fill="#f1f5f9"/><rect x="144" y="86" width="42" height="17" rx="3" fill="#f1f5f9"/><g fill="#38bdf8"><rect x="8" y="89" width="14" height="6"/><rect x="57" y="89" width="10" height="6"/><rect x="71" y="89" width="10" height="6"/><rect x="103" y="89" width="10" height="6"/><rect x="117" y="89" width="10" height="6"/><rect x="149" y="89" width="10" height="6"/><rect x="163" y="89" width="10" height="6"/></g></g></svg><div class="bar"><button class="ib" onclick="dr(1)" aria-label="Menu">☰</button><h1 id="hd"></h1><button class="ib bel" onclick="openNf()" aria-label="Notifications">🔔<span class="bdg"></span></button></div></div>
 <div id="app"></div>
-<div id="ov" onclick="dr(0)"></div><div id="dr"></div><div id="pop"></div>
+<div id="ov" onclick="dr(0)"></div><div id="dr"></div><div id="pop"></div><div id="dm" onclick="if(event.target===this)closeDay()"></div><div id="cf"></div><div id="ts"></div><div id="nf" onclick="if(event.target===this)closeNf()"></div><nav id="bt"><button onclick="dr(1)">☰<small>Menu</small></button><button onclick="mo=0;render();window.scrollTo(0,0)">📅<small>Today</small></button><button class="bel" onclick="openNf()">🔔<span class="bdg"></span><small>Alerts</small></button></nav>
 <script>
 var D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],SH={Day:['09:00','18:00'],Evening:['14:00','23:00'],Night:['22:00','07:00'],Off:['','']},CITY=['Chennai','Bangalore','Thalassery','Other'];
 var TR={
@@ -88,7 +111,43 @@ function isTravel(d){return P().travel.indexOf(d.getDay())>-1}
 function trip(d){return P().trips[ymd(d)]||{}}
 function dirOf(d){var t=typ(ymd(sun(d))),st=d.getDay()<=3;return(t==='Office')===st?'Go to '+P().routes[0].a:'Return home'}
 function chance(d){var left=Math.round((d-tday())/864e5);if(left<0)return null;var a=Math.min(left,60),p=a>=45?88:a>=30?72:a>=15?52:a>=7?30:15;if(d.getDay()===5||d.getDay()===0)p-=10;return{left:left,a:a,p:Math.max(p,5)}}
-function dr(o){document.body.classList.toggle('open',!!o);if(o)drawer()}
+var menu='',dmOpen=false,CONTACT='';
+var MENU=[['profile','👤 Profile','Add, switch, edit or delete profiles'],['travel','🚆 Travel details','Routes and travel days'],['work','⏰ Working hours','Shift and working days'],['trains','🛟 Backup trains','Train options for your routes'],['co','👥 Colleagues','See who booked the same trip'],['privacy','🔒 Privacy & security','How your data is stored'],['fb','💬 Feedback & contact','Report a problem or suggest an idea']];
+function dr(o){document.body.classList.toggle('open',!!o);if(o){menu='';drawer()}}
+function go(m){menu=m;drawer();document.getElementById('dr').scrollTop=0}
+function toast(m){var e=document.getElementById('ts');e.textContent=m;e.className='on';clearTimeout(toast.t);toast.t=setTimeout(function(){e.className=''},2200)}
+function openDay(k){sel=k;dmOpen=true;render()}
+function showDay(){var e=document.getElementById('dm'),o=e.querySelector('.sheet'),st=o?o.scrollTop:0;e.innerHTML='<div class="sheet"><button class="ib x2" onclick="closeDay()">✕</button>'+detail()+'</div>';e.className='on';e.querySelector('.sheet').scrollTop=st;loadCo()}
+function closeDay(){dmOpen=false;document.getElementById('dm').className='';render()}
+function cfClose(){document.getElementById('cf').className=''}
+function ask(k){var p=P(),d=k==='del',e=document.getElementById('cf');
+ e.innerHTML='<div class="sheet mid"><b style="font-size:17px">Are you sure?</b><p>'+(d?'Delete profile “'+esc(p.name)+'”? Its notes, bookings and routes will be removed from this device. This cannot be undone.':'Log out and clear all data on this device? All profiles, notes and bookings here will be erased, and your shared bookings removed from the colleague list.')+'</p><div class="seg"><button onclick="cfClose()">Cancel</button><button class="dg" onclick="cfClose();'+(d?'delP()':'wipe()')+'">'+(d?'Delete':'Clear data')+'</button></div></div>';e.className='on'}
+function wipe(){var c=CO();S.profiles.forEach(function(q){Object.keys(q.trips||{}).forEach(function(k){if(c.db&&c.room)fetch(cu(k)+'/'+c.uid+'-'+q.id+'.json',{method:'DELETE'}).catch(function(){})})});
+ setTimeout(function(){try{localStorage.removeItem('wcp3')}catch(e){}location.reload()},700)}
+function alerts(){var t=tday(),o=[];for(var i=0;i<75&&o.length<2;i++){var d=add(t,i);if(!isTravel(d)||trip(d).booked)continue;var n=Math.round((add(d,-60)-t)/864e5);if(n>=0&&n<=3)o.push('🔔 Booking opens '+(n===0?'today':'in '+n+' day'+(n>1?'s':''))+' for '+fmt(d))}
+ return o.map(function(x){return'<div class="al">'+x+'</div>'}).join('')}
+function sendFb(){if(!CONTACT)return;location.href='mailto:'+CONTACT+'?subject='+encodeURIComponent('Commute Planner: '+g('ft'))+'&body='+encodeURIComponent(g('fx'))}
+function drawer(){var p=P(),w=p.work,h='';
+ if(!menu)h='<div class="nav"><b style="font-size:19px">Menu</b><button class="ib" onclick="dr(0)">✕</button></div><div class="mu" style="margin-bottom:6px">Profile in use: <b>'+esc(p.name)+(p.company?' · '+esc(p.company):'')+'</b></div>'+MENU.map(function(m){return'<button class="mi" onclick="go(\''+m[0]+'\')"><b>'+m[1]+'</b><span class="mu">'+m[2]+'</span></button>'}).join('')+'<button class="mi" onclick="ask(\'wipe\')"><b>⏏ Log out</b><span class="mu">Clear this device’s data</span></button>';
+ else{var t=MENU.filter(function(m){return m[0]===menu})[0];h='<div class="nav"><button class="ib" onclick="go(\'\')">‹ Back</button><b>'+t[1]+'</b><button class="ib" onclick="dr(0)">✕</button></div>'+sec(menu,p,w)}
+ document.getElementById('dr').innerHTML=h}
+function sec(m,p,w){var h='';
+ if(m==='profile'){h='<h3>Your profiles</h3>'+S.profiles.map(function(q){return'<button class="btn'+(q.id===S.cur?' p':'')+'" onclick="pick(\''+q.id+'\')">'+(q.id===S.cur?'✓ ':'')+esc(q.name)+(q.company?' · '+esc(q.company):'')+'</button>'}).join('')+'<div class="mu" style="margin-top:6px">Tap a profile to switch to it.</div>';
+  h+='<h3>Add new profile</h3><div class="row"><label>Name<input id="pn"></label><label>Company<input id="pc"></label></div><button class="btn p" onclick="addP()">+ Add profile</button>';
+  h+='<h3>Manage current profile</h3><div class="row"><label>Name<input id="en" value="'+esc(p.name)+'"></label><label>Company<input id="ec" value="'+esc(p.company)+'"></label></div><button class="btn" onclick="editP()">Save name</button>';
+  h+='<h3>Delete profile</h3>'+(S.profiles.length>1?'<div class="mu">Removes this profile’s notes, bookings and routes from this device.</div><button class="btn dg" onclick="ask(\'del\')">🗑 Delete “'+esc(p.name)+'”</button>':'<div class="mu">You need at least one profile, so this one can’t be deleted. Add another profile first.</div>');return h}
+ if(m==='travel'){h='<h3>My routes</h3>'+(p.routes.length?p.routes.map(function(r,i){return'<div class="tr"><b>'+esc(r.a)+' ⇄ '+esc(r.b)+'</b> <button class="x" onclick="delRoute('+i+')">✕</button></div>'}).join(''):'<div class="mu">No routes yet. Add the two cities you travel between.</div>');
+  h+='<div class="row"><label>From<input id="ra" placeholder="Chennai"></label><label>To<input id="rb" placeholder="Thalassery"></label></div><button class="btn p" onclick="addRoute()">+ Add route (works both ways)</button><div class="mu" style="margin-top:6px">The first route sets where “Go” and “Return” trips are headed.</div>';
+  return h+'<h3>Travel days</h3><div class="mu">Days you usually travel. They are highlighted on the calendar.</div>'+dayBtns('travel',p.travel)+(p.travel.length?'':'<div class="warn" style="margin-top:6px">No travel days chosen. Tap the days you travel.</div>')}
+ if(m==='work'){h='<div class="mu">Applies to every week. Change it once and it updates everywhere.</div><div class="row"><label>Shift<select onchange="setWork(\'shift\',this.value)">'+Object.keys(SH).map(function(k){return'<option'+(k===w.shift?' selected':'')+'>'+k+'</option>'}).join('')+'</select></label>';
+  if(w.shift!=='Off')h+='<label>Start<input type="time" value="'+w.start+'" onchange="setWork(\'start\',this.value)"></label><label>End<input type="time" value="'+w.end+'" onchange="setWork(\'end\',this.value)"></label>';
+  h+='</div>';if(w.shift!=='Off'&&w.end&&w.end<=w.start)h+='<div class="mu" style="margin-top:6px">🌙 Night shift: ends next morning at '+w.end+'.</div>';return h+'<h3>Working days</h3>'+dayBtns('days',w.days)}
+ if(m==='trains'){var ds=dirs();if(ds.indexOf(dir)<0)dir=ds[0]||'';return'<label class="mu">Direction<select onchange="setDir(this.value)">'+ds.map(function(k){return'<option'+(k===dir?' selected':'')+'>'+esc(k)+'</option>'}).join('')+'</select></label>'+trainList()+'<div class="mu" style="margin-top:8px">Times come from public timetables. Confirm on IRCTC before booking. <a href="https://www.irctc.co.in" target="_blank" rel="noopener">Open IRCTC</a></div>'}
+ if(m==='co')return coUI();
+ if(m==='privacy')return'<h3>Where your data lives</h3><div class="mu">Your profiles, notes, routes and bookings are saved only in this browser on this device. They are not sent to any server unless you turn on sharing.</div><h3>What colleagues can see</h3><div class="mu">Only if you switch on “Share my booked tickets”: your name, company, travel date, destination and the train you typed. Nothing else is shared, and turning it off removes your entries.</div><h3>How it is protected</h3><div class="mu">Shared bookings sit in a database that only people with your room code and database address can read. Treat your invite link like a password and send it only to people you trust. Don’t type personal details in the train box.</div><h3>Auto-save</h3><div class="mu">Every change saves instantly, so nothing is lost if you close the page.</div><button class="btn dg" onclick="ask(\'wipe\')">⏏ Log out &amp; clear this device</button>';
+ if(m==='fb')return'<div class="mu">Tell me what went wrong or what would make this more useful.</div><div class="row"><label>Type<select id="ft"><option>Problem</option><option>Suggestion</option><option>Opinion</option></select></label></div><div class="row"><label>Your message<textarea id="fx" rows="5"></textarea></label></div>'+(CONTACT?'<button class="btn p" onclick="sendFb()">Send by email</button><div class="mu" style="margin-top:8px">Contact: <a href="mailto:'+CONTACT+'">'+CONTACT+'</a></div>':'<div class="warn" style="margin-top:10px">Contact email is not set yet, so sending is turned off.</div>');
+ return''}
+
 function pick(id){S.cur=id;save();dr(0);sel=null;render()}
 function addP(){var n=g('pn').trim();if(!n)return;var p=mk(n,g('pc').trim());S.profiles.push(p);S.cur=p.id;save();dr(0);render();popup()}
 function delP(){if(S.profiles.length<2)return;S.profiles=S.profiles.filter(function(p){return p.id!==S.cur});S.cur=S.profiles[0].id;save();dr(0);render()}
@@ -97,7 +156,40 @@ function editP(){var p=P();p.name=g('en').trim()||p.name;p.company=g('ec').trim(
 function setWork(k,v){var w=P().work;w[k]=v;if(k==='shift'){w.start=SH[v][0];w.end=SH[v][1]}save();drawer()}
 function tgl(k,i){var a=k==='days'?P().work.days:P().travel,x=a.indexOf(i);x>-1?a.splice(x,1):a.push(i);save();drawer();render()}
 function dayBtns(k,a){return'<div class="seg">'+D.map(function(x,i){return'<button class="'+(a.indexOf(i)>-1?'on':'')+'" onclick="tgl(\''+k+'\','+i+')">'+x+'</button>'}).join('')+'</div>'}
-function drawer(){var p=P(),w=p.work;
+var ALL={},NF=[],lastH='';
+function base(){var c=CO();return c.db.replace(/\/+$/,'')+'/rooms/'+c.room+'/'}
+function ini(n){return(n||'?').trim().charAt(0).toUpperCase()}
+function ago(t){var s=(Date.now()-t)/1000;return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':Math.floor(s/86400)+' d ago'}
+function fr(k){var o=ALL[k];if(!o)return'<em></em>';var m=me(),s=Object.keys(o).filter(function(i){return i!==m}).map(function(i){return o[i].bk?'<b>'+esc(ini(o[i].n))+'</b>':esc(ini(o[i].n))});return'<em>'+s.slice(0,3).join('')+(s.length>3?'+':'')+'</em>'}
+function pub(k){var c=CO();if(!c.on||!c.db||!c.room)return;var d=pd(k),t=trip(d),u=cu(k)+'/'+me()+'.json',on=t.going||t.booked;
+ (on?fetch(u,{method:'PUT',body:JSON.stringify({n:P().name,c:P().company||'',to:destOf(d),tr:t.train||'',t:Date.now(),bk:!!t.booked})}):fetch(u,{method:'DELETE'})).then(syncCo).catch(function(){})}
+function ev(k,a){var c=CO();if(!c.on||!c.db||!c.room)return;fetch(base()+'feed.json',{method:'POST',body:JSON.stringify({u:me(),n:P().name,d:k,a:a,t:Date.now()})}).catch(function(){})}
+function setTrip(k,v){var t=P().trips,o=t[sel]||{},n=Object.assign({},o,{[k]:v});
+ if(k==='booked'&&v)n.going=true;if(k==='going'&&!v)n.booked=false;t[sel]=n;save();
+ var a=null;if(k==='booked')a=v?'booked':(o.booked?'unbook':null);else if(k==='going')a=v?(n.booked?null:'going'):(o.going||o.booked?'cancel':null);
+ pub(sel);if(a)ev(sel,a);if(k==='booked'&&v)toast('✓ Ticket booked · '+fmt(pd(sel)));if(k!=='train')render()}
+function loadCo(){var el=document.getElementById('co');if(!el||!sel)return;var c=CO();
+ if(!c.db||!c.room){el.textContent='👥 Add your colleague room in the ☰ menu to see who is travelling.';return}
+ var k=sel,d=pd(k),o=ALL[k]||{},m=me(),dest=destOf(d),ids=Object.keys(o),b=ids.filter(function(i){return o[i].bk}).length;
+ ids.sort(function(x,y){return(o[y].bk?1:0)-(o[x].bk?1:0)});
+ el.innerHTML=ids.length?'👥 <b>'+b+' of '+ids.length+' travelling on '+esc(fmt(d))+' '+(b===1?'has':'have')+' booked</b>'+ids.map(function(i){var r=o[i];return'<div>'+(r.bk?'✓':'⏳')+' '+(i===m?'You':esc(r.n))+(r.c&&i!==m?' ('+esc(r.c)+')':'')+' → '+esc(r.to)+((r.to||'').toLowerCase()===dest.toLowerCase()?' <span class="mu">· same place</span>':'')+(r.tr?' · '+esc(r.tr):'')+(r.bk?'':' · not booked yet')+'</div>'}).join(''):'👥 Nobody has shared a trip for '+esc(fmt(d))+' yet.'+(c.on?'':' Turn on sharing in the ☰ menu to share yours.')}
+function evTxt(e){return esc(e.n)+({booked:' booked a ticket for ',unbook:' cancelled the ticket for ',going:' is travelling on ',cancel:' is no longer travelling on '}[e.a]||' updated ')+esc(fmt(pd(e.d)))}
+function unread(){var c=CO(),m=me();return NF.filter(function(e){return e.t>(c.seen||0)&&e.u!==m})}
+function bell(){var n=unread().length;[].forEach.call(document.querySelectorAll('.bdg'),function(e){e.textContent=n>9?'9+':n;e.style.display=n?'block':'none'})}
+function openNf(){var c=CO(),m=me(),e=document.getElementById('nf'),s=c.seen||0,L=NF.filter(function(x){return x.u!==m}).slice().reverse().slice(0,25);
+ e.innerHTML='<div class="sheet"><button class="ib x2" onclick="closeNf()">✕</button><b style="font-size:18px">🔔 Notifications</b>'+(!c.db||!c.room?'<p class="mu">Set up Colleagues in ☰ to get alerts when friends book or cancel.</p>':L.length?L.map(function(x){return'<div class="nt'+(x.t>s?' un':'')+'"><div>'+evTxt(x)+'</div><div class="mu">'+ago(x.t)+'</div></div>'}).join(''):'<p class="mu">No notifications yet. You’ll see it here when a friend books, travels or cancels.</p>')+'</div>';
+ e.className='on';c.seen=Date.now();save();bell()}
+function closeNf(){document.getElementById('nf').className=''}
+function zoom(e){if(e.target.closest('button'))return;var h=document.getElementById('hero');h.classList.add('fast');toast('🚆 Choo choo!');setTimeout(function(){h.classList.remove('fast')},3500)}
+function live(){var a=document.activeElement;if(dmOpen&&a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&a.type!=='checkbox')))return;render()}
+function syncCo(){var c=CO();if(!c.db||!c.room)return;var b=base();
+ Promise.all([fetch(b+'trips.json').then(function(r){return r.json()}),fetch(b+'feed.json?orderBy=%22%24key%22&limitToLast=40').then(function(r){return r.json()})]).then(function(a){
+  var f=a[1]?Object.keys(a[1]).map(function(k){return a[1][k]}):[];f.sort(function(x,y){return x.t-y.t});
+  var h=JSON.stringify([a[0],f]);if(h===lastH)return;var first=lastH==='',pm=NF.length?NF[NF.length-1].t:0;lastH=h;ALL=a[0]||{};NF=f;
+  if(c.seen==null){c.seen=Date.now();save()}
+  if(!first){var nw=unread().filter(function(e){return e.t>pm});if(nw.length)toast('🔔 '+nw[nw.length-1].n+' updated a trip'+(nw.length>1?' (+'+(nw.length-1)+' more)':''))}
+  bell();live()}).catch(function(){})}
+function drawerOld(){var p=P(),w=p.work;
  var h='<div class="nav"><b style="font-size:17px">Menu</b><button class="ib" onclick="dr(0)">✕</button></div><h3>Profile</h3>'+S.profiles.map(function(q){return'<button class="btn'+(q.id===S.cur?' p':'')+'" onclick="pick(\''+q.id+'\')">'+esc(q.name)+(q.company?' · '+esc(q.company):'')+'</button>'}).join('');
  h+='<div class="row"><label>Name<input id="pn"></label><label>Company<input id="pc"></label></div><button class="btn" onclick="addP()">+ Add profile</button>';
  h+='<h3>Your name (shown to colleagues)</h3><div class="row"><label>Name<input id="en" value="'+esc(p.name)+'"></label><label>Company<input id="ec" value="'+esc(p.company)+'"></label></div><button class="btn" onclick="editP()">Save name</button>';
@@ -119,10 +211,10 @@ function cal(){
  var now=new Date(),f=new Date(now.getFullYear(),now.getMonth()+mo,1),last=new Date(f.getFullYear(),f.getMonth()+1,0),s=sun(f),td=tday(),h='';
  h+='<div class="card"><div class="nav"><button class="ib" onclick="mo--;render()">‹</button><b>'+f.toLocaleString('en',{month:'long',year:'numeric'})+'</b><button class="ib" onclick="mo++;render()">›</button></div><div class="dn">'+D.map(function(d){return'<div>'+d+'</div>'}).join('')+'</div>';
  while(s<=last){h+='<div class="wk '+(typ(ymd(s))==='Office'?'O':'H')+'">';
-  for(var i=0;i<7;i++){var d=add(s,i),k=ymd(d),tv=isTravel(d),bk=trip(d).booked,c='c'+(tv?(bk||d<td?' tv':' nb'):'')+(k===sel?' sel':'');
-   h+='<div class="'+c+'" onclick="sel=\''+k+'\';render()"><span class="'+(d.getMonth()!==f.getMonth()?'o':'')+(+d===+td?' t':'')+'">'+d.getDate()+'</span><i>'+(tv?(bk?'✓':'🚆'):'')+(P().notes[k]?'•':'')+'</i></div>'}
+  for(var i=0;i<7;i++){var d=add(s,i),k=ymd(d),tv=isTravel(d),bk=trip(d).booked,c='c'+(tv?(bk?' bk':(d>=td&&trip(d).going?' nb':' tv')):'')+(k===sel&&dmOpen?' sel':'');
+   h+='<div class="'+c+'" onclick="openDay(\''+k+'\')"><span class="'+(d.getMonth()!==f.getMonth()?'o':'')+(+d===+td?' t':'')+'">'+d.getDate()+'</span><i>'+(tv?(bk?'✓':'🚆'):'')+(P().notes[k]?'•':'')+'</i>'+fr(k)+'</div>'}
   h+='</div>';s=add(s,7)}
- h+='<div class="lg"><span><b style="background:var(--H)"></b>Home week</span><span><b style="background:var(--O)"></b>Office week</span><span><b style="background:var(--N)"></b>Book ticket</span><span><b style="background:var(--T)"></b>Travel/booked ✓</span></div></div>';
+ h+='<div class="lg"><span><b style="background:var(--H)"></b>Home week</span><span><b style="background:var(--O)"></b>Office week</span><span><b style="background:var(--N)"></b>Going, not booked</span><span><b style="background:var(--T)"></b>Travel day</span><span><b style="background:#86efac"></b>Booked ✓</span></div></div>';
  return h}
 function detail(){
  if(!sel)return'<div class="card mu">Tap a date to see its week type, notes and booking info.</div>';
@@ -136,7 +228,7 @@ function detail(){
    if(left<=7)h+='<div class="mu" style="margin-top:6px">Waitlisted? Tatkal opens the day before travel (10:00 AC, 11:00 sleeper).</div>';
    h+='<div class="mu" style="margin-top:6px">A rough estimate from how early you book. It is not live IRCTC data.</div>'}
   else h+='<div class="mu" style="margin-top:8px">This date has passed.</div>';
-  h+='<label class="ck"><input type="checkbox" '+(tr.booked?'checked':'')+' onchange="setTrip(\'booked\',this.checked)">Ticket booked</label><div class="row"><label>Train no. / name (optional)<input value="'+esc(tr.train)+'" onchange="setTrip(\'train\',this.value)"></label></div><div id="co" class="mu" style="margin-top:10px"></div></div>'}
+  h+='<label class="ck"><input type="checkbox" '+(tr.going||tr.booked?'checked':'')+' onchange="setTrip(\'going\',this.checked)">I’m travelling this day</label><label class="ck"><input type="checkbox" '+(tr.booked?'checked':'')+' onchange="setTrip(\'booked\',this.checked)">Ticket booked</label><div class="row"><label>Train no. / name (optional)<input value="'+esc(tr.train)+'" onchange="setTrip(\'train\',this.value)"></label></div><div id="co" class="mu" style="margin-top:10px"></div></div>'}
  return h+'</div>'}
 function g(i){return document.getElementById(i).value}
 function CO(){S.co=S.co||{db:'',room:'',on:false,uid:'u'+Math.random().toString(36).slice(2,10)};return S.co}
@@ -144,10 +236,10 @@ function inviteLoad(){var q=new URLSearchParams(location.search),c=CO();if(q.get
 function cu(k){var c=CO();return c.db.replace(/\/+$/,'')+'/rooms/'+c.room+'/trips/'+k}
 function me(){return CO().uid+'-'+P().id}
 function destOf(d){var t=trip(d),r=P().routes[0];return t.dest||(dirOf(d)!=='Return home'?r.a:r.b)}
-function pub(k){var c=CO();if(!c.on||!c.db||!c.room)return;var d=pd(k),t=trip(d),u=cu(k)+'/'+me()+'.json';
+function pubOld(k){var c=CO();if(!c.on||!c.db||!c.room)return;var d=pd(k),t=trip(d),u=cu(k)+'/'+me()+'.json';
  if(t.booked)fetch(u,{method:'PUT',body:JSON.stringify({n:P().name,c:P().company||'',to:destOf(d),tr:t.train||'',t:Date.now()})}).catch(function(){});
  else fetch(u,{method:'DELETE'}).catch(function(){})}
-function loadCo(){var el=document.getElementById('co');if(!el||!sel)return;var c=CO();
+function loadCoOld(){var el=document.getElementById('co');if(!el||!sel)return;var c=CO();
  if(!c.db||!c.room){el.textContent='👥 Add your colleague room in the ☰ menu to see who booked this date.';return}
  var k=sel,d=pd(k),dest=destOf(d),m=me();el.textContent='👥 Checking colleagues…';
  fetch(cu(k)+'.json').then(function(x){return x.json()}).then(function(o){var e=document.getElementById('co');if(sel!==k||!e)return;
@@ -158,8 +250,8 @@ function coSave(on){var c=CO(),was=c.on;if(was&&!on)Object.keys(P().trips).forEa
  c.db=g('cdb').trim();c.room=g('crm').replace(/[^a-zA-Z0-9]/g,'');c.on=!!on&&!!c.db&&!!c.room;save();if(c.on)Object.keys(P().trips).forEach(pub);render();drawer()}
 function coInvite(){var c=CO();if(!c.db||!c.room)return;var l=location.origin+location.pathname+'?r='+encodeURIComponent(c.room)+'&d='+encodeURIComponent(c.db);try{navigator.clipboard.writeText(l);alert('Invite link copied. Send it to your colleagues.')}catch(e){prompt('Copy this invite link:',l)}}
 function setNote(v){var n=P().notes;if(v.trim())n[sel]=v;else delete n[sel];save()}
-function setTrip(k,v){var t=P().trips;t[sel]=Object.assign(t[sel]||{},{[k]:v});save();pub(sel);if(k==='booked'||k==='dest')render()}
+function setTripOld(k,v){var t=P().trips;t[sel]=Object.assign(t[sel]||{},{[k]:v});save();pub(sel);if(k==='booked'&&v)toast('✓ Ticket booked · '+fmt(pd(sel)));if(k==='booked'||k==='dest')render()}
 function render(){var p=P();document.getElementById('hd').innerHTML='Commute Planner<small>'+esc(p.name)+(p.company?' · '+esc(p.company):'')+'</small>';
- document.getElementById('app').innerHTML=cal()+detail();loadCo()}
-inviteLoad();render();popup();
+ document.getElementById('app').innerHTML=alerts()+cal()+(P().travel.length?'<div class="card mu">Tap a date to see its details and book.</div>':'<div class="card mu">No travel days set yet. Open ☰ then Travel details to choose them.</div>');if(dmOpen)showDay()}
+inviteLoad();render();popup();syncCo();setInterval(syncCo,5000);
 </script></body></html>

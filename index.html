@@ -104,7 +104,7 @@ function drawer(){var p=P(),w=p.work;
  if(w.shift!=='Off')h+='<label>Start<input type="time" value="'+w.start+'" onchange="setWork(\'start\',this.value)"></label><label>End<input type="time" value="'+w.end+'" onchange="setWork(\'end\',this.value)"></label>';
  h+='</div>';
  if(w.shift!=='Off'&&w.end&&w.end<=w.start)h+='<div class="mu" style="margin-top:6px">🌙 Night shift: ends next morning at '+w.end+'.</div>';
- h+='<h3>Working days</h3>'+dayBtns('days',w.days)+'<h3>Travel days</h3>'+dayBtns('travel',p.travel);
+ h+='<h3>Working days</h3>'+dayBtns('days',w.days)+'<h3>Travel days</h3>'+dayBtns('travel',p.travel);h+=coUI();
  h+=routeUI();
  h+=trainList();
  h+='<div class="mu" style="margin-top:8px">Times are from public timetables. Confirm on IRCTC before booking. <a href="https://www.irctc.co.in" target="_blank" rel="noopener">Open IRCTC</a></div>';
@@ -134,12 +134,30 @@ function detail(){
    if(left<=7)h+='<div class="mu" style="margin-top:6px">Waitlisted? Tatkal opens the day before travel (10:00 AC, 11:00 sleeper).</div>';
    h+='<div class="mu" style="margin-top:6px">A rough estimate from how early you book. It is not live IRCTC data.</div>'}
   else h+='<div class="mu" style="margin-top:8px">This date has passed.</div>';
-  h+='<label class="ck"><input type="checkbox" '+(tr.booked?'checked':'')+' onchange="setTrip(\'booked\',this.checked)">Ticket booked</label></div>'}
+  h+='<label class="ck"><input type="checkbox" '+(tr.booked?'checked':'')+' onchange="setTrip(\'booked\',this.checked)">Ticket booked</label><div class="row"><label>Train no. / name (optional)<input value="'+esc(tr.train)+'" onchange="setTrip(\'train\',this.value)"></label></div><div id="co" class="mu" style="margin-top:10px"></div></div>'}
  return h+'</div>'}
 function g(i){return document.getElementById(i).value}
+function CO(){S.co=S.co||{db:'',room:'',on:false,uid:'u'+Math.random().toString(36).slice(2,10)};return S.co}
+function inviteLoad(){var q=new URLSearchParams(location.search),c=CO();if(q.get('d')){c.db=q.get('d');c.room=(q.get('r')||'').replace(/[^a-zA-Z0-9]/g,'');save();if(history.replaceState)history.replaceState(null,'',location.pathname)}}
+function cu(k){var c=CO();return c.db.replace(/\/+$/,'')+'/rooms/'+c.room+'/trips/'+k}
+function me(){return CO().uid+'-'+P().id}
+function destOf(d){var t=trip(d),r=P().routes[0];return t.dest||(dirOf(d)!=='Return home'?r.a:r.b)}
+function pub(k){var c=CO();if(!c.on||!c.db||!c.room)return;var d=pd(k),t=trip(d),u=cu(k)+'/'+me()+'.json';
+ if(t.booked)fetch(u,{method:'PUT',body:JSON.stringify({n:P().name,c:P().company||'',to:destOf(d),tr:t.train||'',t:Date.now()})}).catch(function(){});
+ else fetch(u,{method:'DELETE'}).catch(function(){})}
+function loadCo(){var el=document.getElementById('co');if(!el||!sel)return;var c=CO();
+ if(!c.db||!c.room){el.textContent='👥 Add your colleague room in the ☰ menu to see who booked this date.';return}
+ var k=sel,d=pd(k),dest=destOf(d),m=me();el.textContent='👥 Checking colleagues…';
+ fetch(cu(k)+'.json').then(function(x){return x.json()}).then(function(o){var e=document.getElementById('co');if(sel!==k||!e)return;
+  var L=Object.keys(o||{}).filter(function(i){return i!==m&&(o[i].to||'').toLowerCase()===dest.toLowerCase()}).map(function(i){return o[i]});
+  e.innerHTML=L.length?'👥 <b>Booked for '+esc(fmt(d))+' to '+esc(dest)+':</b>'+L.map(function(x){return'<div>✓ '+esc(x.n)+(x.c?' ('+esc(x.c)+')':'')+(x.tr?' · '+esc(x.tr):'')+'</div>'}).join(''):'👥 No colleague has shared a booking for '+esc(fmt(d))+' to '+esc(dest)+' yet.'+(c.on?'':' Turn on sharing in the ☰ menu to share yours.')}).catch(function(){var e=document.getElementById('co');if(e)e.textContent='👥 Couldn’t reach the shared database.'})}
+function coUI(){var c=CO();return'<h3>Colleagues</h3><div class="mu">See who booked the same date and place. Your bookings are shared only if you turn this on.</div><div class="row"><label>Database URL<input id="cdb" value="'+esc(c.db)+'" placeholder="https://xxx-default-rtdb.firebaseio.com" onchange="coSave(CO().on)"></label><label>Room code<input id="crm" value="'+esc(c.room)+'" onchange="coSave(CO().on)"></label></div><label class="ck"><input type="checkbox" '+(c.on?'checked':'')+' onchange="coSave(this.checked)">Share my booked tickets</label><button class="btn" onclick="coInvite()">Copy invite link</button>'}
+function coSave(on){var c=CO(),was=c.on;if(was&&!on)Object.keys(P().trips).forEach(function(k){fetch(cu(k)+'/'+me()+'.json',{method:'DELETE'}).catch(function(){})});
+ c.db=g('cdb').trim();c.room=g('crm').replace(/[^a-zA-Z0-9]/g,'');c.on=!!on&&!!c.db&&!!c.room;save();if(c.on)Object.keys(P().trips).forEach(pub);render();drawer()}
+function coInvite(){var c=CO();if(!c.db||!c.room)return;var l=location.origin+location.pathname+'?r='+encodeURIComponent(c.room)+'&d='+encodeURIComponent(c.db);try{navigator.clipboard.writeText(l);alert('Invite link copied. Send it to your colleagues.')}catch(e){prompt('Copy this invite link:',l)}}
 function setNote(v){var n=P().notes;if(v.trim())n[sel]=v;else delete n[sel];save()}
-function setTrip(k,v){var t=P().trips;t[sel]=Object.assign(t[sel]||{},{[k]:v});save();if(k==='booked')render()}
+function setTrip(k,v){var t=P().trips;t[sel]=Object.assign(t[sel]||{},{[k]:v});save();pub(sel);if(k==='booked'||k==='dest')render()}
 function render(){var p=P();document.getElementById('hd').innerHTML='Commute Planner<small>'+esc(p.name)+(p.company?' · '+esc(p.company):'')+'</small>';
- document.getElementById('app').innerHTML=cal()+detail()}
-render();popup();
+ document.getElementById('app').innerHTML=cal()+detail();loadCo()}
+inviteLoad();render();popup();
 </script></body></html>

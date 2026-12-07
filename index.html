@@ -60,7 +60,7 @@ function sun(d){return add(d,-d.getDay())}
 function fmt(d){return D[d.getDay()]+' '+d.getDate()+' '+d.toLocaleString('en',{month:'short'})}
 function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function mk(n,c){return{id:'p'+Date.now(),name:n,company:c,anchor:ymd(sun(new Date())),asked:'',routes:[{a:'Chennai',b:'Thalassery'}],saved:[],notes:{},trips:{},work:{shift:'Day',start:'09:00',end:'18:00',days:[1,2,3,4,5]},travel:[0,6]}}
-if(!S.profiles.length){S.profiles.push(mk('Me','Axiom'));S.cur=S.profiles[0].id;save()}
+if(!S.profiles.length){S.profiles.push(mk('Me',''));S.cur=S.profiles[0].id;save()}
 function P(){var p=S.profiles.filter(function(p){return p.id===S.cur})[0]||S.profiles[0];if(!p.routes){p.routes=[{a:'Chennai',b:'Thalassery'}];p.saved=[]}return p}
 function dirs(){var o=[];P().routes.forEach(function(r){o.push(r.a+' → '+r.b,r.b+' → '+r.a)});return o}
 function cities(){var s=[];P().routes.forEach(function(r){[r.a,r.b].forEach(function(c){if(s.indexOf(c)<0)s.push(c)})});s.push('Other');return s}
@@ -93,12 +93,14 @@ function pick(id){S.cur=id;save();dr(0);sel=null;render()}
 function addP(){var n=g('pn').trim();if(!n)return;var p=mk(n,g('pc').trim());S.profiles.push(p);S.cur=p.id;save();dr(0);render();popup()}
 function delP(){if(S.profiles.length<2)return;S.profiles=S.profiles.filter(function(p){return p.id!==S.cur});S.cur=S.profiles[0].id;save();dr(0);render()}
 function setDir(d){dir=d;drawer()}
+function editP(){var p=P();p.name=g('en').trim()||p.name;p.company=g('ec').trim();save();if(CO().on)Object.keys(p.trips).forEach(pub);dr(0);render()}
 function setWork(k,v){var w=P().work;w[k]=v;if(k==='shift'){w.start=SH[v][0];w.end=SH[v][1]}save();drawer()}
 function tgl(k,i){var a=k==='days'?P().work.days:P().travel,x=a.indexOf(i);x>-1?a.splice(x,1):a.push(i);save();drawer();render()}
 function dayBtns(k,a){return'<div class="seg">'+D.map(function(x,i){return'<button class="'+(a.indexOf(i)>-1?'on':'')+'" onclick="tgl(\''+k+'\','+i+')">'+x+'</button>'}).join('')+'</div>'}
 function drawer(){var p=P(),w=p.work;
  var h='<div class="nav"><b style="font-size:17px">Menu</b><button class="ib" onclick="dr(0)">✕</button></div><h3>Profile</h3>'+S.profiles.map(function(q){return'<button class="btn'+(q.id===S.cur?' p':'')+'" onclick="pick(\''+q.id+'\')">'+esc(q.name)+(q.company?' · '+esc(q.company):'')+'</button>'}).join('');
  h+='<div class="row"><label>Name<input id="pn"></label><label>Company<input id="pc"></label></div><button class="btn" onclick="addP()">+ Add profile</button>';
+ h+='<h3>Your name (shown to colleagues)</h3><div class="row"><label>Name<input id="en" value="'+esc(p.name)+'"></label><label>Company<input id="ec" value="'+esc(p.company)+'"></label></div><button class="btn" onclick="editP()">Save name</button>';
  if(S.profiles.length>1)h+='<button class="btn" onclick="delP()">Delete current profile</button>';
  h+='<h3>Working hours (all weeks)</h3><div class="row"><label>Shift<select onchange="setWork(\'shift\',this.value)">'+Object.keys(SH).map(function(k){return'<option'+(k===w.shift?' selected':'')+'>'+k+'</option>'}).join('')+'</select></label>';
  if(w.shift!=='Off')h+='<label>Start<input type="time" value="'+w.start+'" onchange="setWork(\'start\',this.value)"></label><label>End<input type="time" value="'+w.end+'" onchange="setWork(\'end\',this.value)"></label>';

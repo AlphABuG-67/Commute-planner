@@ -305,7 +305,7 @@ var S={cur:null,profiles:[],theme:'auto'},sel=null,mo=0,dir='Chennai → Thalass
 var menu='',dmOpen=false,ALL={},NF=[],lastH='';
 
 try{var r=localStorage.getItem('wcp3');if(r)S=JSON.parse(r)}catch(e){}
-if(!S.theme)S.theme='auto';
+if(!S.theme)S.theme='auto';delete S.isAdminAuth;
 function save(){try{localStorage.setItem('wcp3',JSON.stringify(S))}catch(e){}queueAdminSync()}
 function g(i){var e=document.getElementById(i);return e?e.value:''}
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -510,9 +510,9 @@ function importBackup(ev){
 }
 
 // Navigation, Modals & Confirmations
-var MENU_TITLES={profile:'👤 Profile',travel:'🚆 Travel details',work:'⏰ Working hours',sched:'🗓 Office pattern',disp:'🌐 Display & language',trains:'🛟 Backup trains',co:'👥 Colleagues',gmail:'📧 Gmail Auto-Sync',privacy:'🔒 Privacy & security',fb:'💬 Feedback & contact',admin:'👑 Admin Data & Export'};
-function dr(o){document.body.classList.toggle('open',!!o);if(o){menu='';drawer()}}
-function go(m){menu=m;drawer();document.getElementById('dr').scrollTop=0}
+var MENU_TITLES={profile:'👤 Profile',travel:'🚆 Travel details',work:'⏰ Working hours',sched:'🗓 Office pattern',disp:'🌐 Display & language',trains:'🛟 Backup trains',co:'👥 Colleagues',gmail:'📧 Gmail Auto-Sync',privacy:'🔒 Privacy & security',fb:'💬 Feedback & contact',dev:'Developer'};
+function dr(o){document.body.classList.toggle('open',!!o);if(!o){DEV_AUTH=false;ADM_DATA={}}if(o){menu='';drawer()}}
+function go(m){if(m!=='dev'){DEV_AUTH=false;ADM_DATA={}}menu=m;drawer();document.getElementById('dr').scrollTop=0}
 function toast(m){var e=document.getElementById('ts');e.textContent=m;e.className='on';clearTimeout(toast.t);toast.t=setTimeout(function(){e.className=''},2400)}
 function openDay(k){sel=k;dmOpen=true;render()}
 function showDay(){
@@ -574,7 +574,6 @@ function drawer(){
     h+='<button class="set-row" onclick="go(\'disp\')"><span class="ico-badge ic-amber">🌐</span><div class="set-row-txt"><b>Display &amp; language</b><span>Language, text size, easier reading</span></div><span class="chev">›</span></button>';
     h+='<button class="set-row" onclick="go(\'privacy\')"><span class="ico-badge ic-green">🔒</span><div class="set-row-txt"><b>Privacy &amp; backup</b><span>Storage, JSON export &amp; restore</span></div><span class="chev">›</span></button>';
     h+='<button class="set-row" onclick="go(\'fb\')"><span class="ico-badge ic-purple">💬</span><div class="set-row-txt"><b>Feedback &amp; contact</b><span>Report an issue or suggest an idea</span></div><span class="chev">›</span></button>';
-    if(S.isAdminAuth)h+='<button class="set-row" onclick="go(\'admin\')"><span class="ico-badge ic-amber">👑</span><div class="set-row-txt"><b>Admin Data &amp; Export</b><span>View user insights &amp; export CSV/JSON</span></div><span class="chev">›</span></button>';
     h+='</div>';
 
     // Subtle Red Ghost Logout
@@ -630,13 +629,14 @@ function sec(m,p,w){
       +'<div class="row"><label>Your personal backup key<input id="bkk" value="'+esc(bkKey)+'" placeholder="Generate or enter 8-char key" style="text-transform:uppercase;letter-spacing:1px;font-weight:700"></label></div>'
       +'<div class="seg"><button class="on" onclick="cloudSave()">☁️ Save to cloud</button><button onclick="cloudLoad()">📥 Restore from cloud</button></div>'
       +'<h3>File Backup &amp; Restore</h3><div class="mu">Or save an offline backup file directly to your phone.</div><div class="seg"><button onclick="exportBackup()">⬇ Download (.json)</button><button onclick="triggerImport()">⬆ Restore file</button></div>'
-      +'<h3>Privacy &amp; Data Notice</h3><div class="mu"><b>Your groups stay private:</b> Your room code and friend bookings are shared only with members of your room. We never sell your personal data to third parties.<br><b>App analytics:</b> Basic commute schedules, city routes, and trip frequency are synced to the app’s secure database to improve routing and reliability. Tapping “Log out &amp; clear this device” erases your local and cloud records.</div>'
+      +'<h3>Where your data lives</h3><div class="mu">Your profiles, notes, routes and bookings are saved on this device and synced to keep your schedule and room updates working. We never sell your personal data to third parties.</div>'
+      +'<h3>What colleagues can see</h3><div class="mu">Only if you switch on “Share my booked tickets”: your name, company, travel date, destination and train name. Coach, PNR and fare stay private on your device.</div>'
       +'<h3>Auto-save</h3><div class="mu">Every change saves instantly, so nothing is lost if you close the page.</div>'
       +'<button class="btn dg" style="margin-top:14px" onclick="ask(\'wipe\')">⏏ Log out &amp; clear this device</button>'
-      +'<div style="margin-top:18px;text-align:center"><button class="pill" style="font-size:12px;opacity:.75" onclick="'+(S.isAdminAuth?'go(\'admin\')':'openAdminLogin()')+'">'+(S.isAdminAuth?'👑 Open Admin Console':'🔐 Developer / Admin Sign In')+'</button></div>';
+      +'<div style="margin-top:22px;text-align:center"><button style="border:0;background:none;color:var(--mu);font:inherit;font-size:12px;opacity:.55;cursor:pointer;padding:6px 12px" onclick="openDevLogin()">Developer</button></div>';
   }
-  if(m==='admin'){
-    if(!S.isAdminAuth)return'<div class="mu">Admin sign-in required.</div><button class="btn p" onclick="openAdminLogin()">🔐 Admin Sign In</button>';
+  if(m==='dev'){
+    if(!DEV_AUTH)return'<div class="mu">Authentication required.</div><button class="btn p" onclick="openDevLogin()">Developer Login</button>';
     return adminUI();
   }
   if(m==='fb'){
@@ -1438,7 +1438,7 @@ function wiz(){var c=CO(),e=document.getElementById('wz'),h='<div class="card wz
  if(WZ.res){var r=WZ.res,L=trainsFor(r.a+' → '+r.b).concat(trainsFor(r.b+' → '+r.a)).slice(0,4);
   h+=r.n?'<b style="font-size:19px">✓ Found '+r.n+' train'+(r.n>1?'s':'')+'</b><div class="mu">Added to Travel details and Backup trains for '+esc(r.a)+' ⇄ '+esc(r.b)+'.</div>'+L.map(function(t){return'<div class="tr"><b>'+esc(t[0])+' '+esc(t[1])+'</b><div class="mu">'+esc(t[2])+' → '+esc(t[3])+'</div></div>'}).join(''):'<b style="font-size:19px">No saved timetable yet</b><div class="mu">We don’t have built-in trains for '+esc(r.a)+' ⇄ '+esc(r.b)+' yet. Open the live list and save the ones you use in Backup trains.</div><a class="btn" href="https://www.ixigo.com/by-train-rail/'+slug(r.a)+'-to-'+slug(r.b)+'-by-train" target="_blank" rel="noopener">🔎 Search live trains</a>';
   h+='<div class="seg" style="margin-top:14px"><button class="on" onclick="WZ.s=4;WZ.res=null;wiz()">Continue ›</button></div></div>';e.innerHTML=h;e.className='on';return}
- if(WZ.s===1)h+='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b style="font-size:21px">Welcome 👋</b><button class="pill" style="min-height:30px;padding:3px 10px;font-size:11px" onclick="openAdminLogin()">🔐 Admin</button></div><div class="mu">Set up your commute planner in 4 quick steps.</div><div class="row"><label>Your name<input value="'+esc(WZ.n)+'" oninput="WZ.n=this.value"></label><label>Company<input value="'+esc(WZ.c)+'" oninput="WZ.c=this.value"></label></div><b style="display:block;margin-top:14px">This week, are you…</b><div class="seg"><button class="pc O'+(WZ.t==='Office'?' on':'')+'" onclick="WZ.t=\'Office\';wiz()">🏢 In office</button><button class="pc H'+(WZ.t==='Home'?' on':'')+'" onclick="WZ.t=\'Home\';wiz()">🏠 WFH</button></div>';
+ if(WZ.s===1)h+='<b style="font-size:21px">Welcome 👋</b><div class="mu">Set up your commute planner in 4 quick steps.</div><div class="row"><label>Your name<input value="'+esc(WZ.n)+'" oninput="WZ.n=this.value"></label><label>Company<input value="'+esc(WZ.c)+'" oninput="WZ.c=this.value"></label></div><b style="display:block;margin-top:14px">This week, are you…</b><div class="seg"><button class="pc O'+(WZ.t==='Office'?' on':'')+'" onclick="WZ.t=\'Office\';wiz()">🏢 In office</button><button class="pc H'+(WZ.t==='Home'?' on':'')+'" onclick="WZ.t=\'Home\';wiz()">🏠 WFH</button></div>';
  if(WZ.s===2)h+='<b style="font-size:19px">How often are you in the office?</b>'+MODES.filter(function(m){return m[0]!=='months'}).map(function(m){return'<button class="mode'+(WZ.m===m[0]?' on':'')+'" onclick="WZ.m=\''+m[0]+'\';wiz()"><span class="mi2">'+m[1]+'</span><span><b>'+m[2]+'</b><br><span class="mu">'+m[3]+'</span></span></button>'}).join('')+'<div class="mu" style="margin-top:8px">You can pick months or paint exact days later in the menu.</div>';
  if(WZ.s===3)h+='<b style="font-size:19px">Which route do you travel most?</b><div class="mu">We’ll look up trains for it and add them to Travel details.</div><div class="row"><label>From (home town)<input list="city-list" placeholder="e.g. Kochi" value="'+esc(WZ.h)+'" oninput="WZ.h=this.value"></label><label>To (work city)<input list="city-list" placeholder="e.g. Bangalore" value="'+esc(WZ.o)+'" oninput="WZ.o=this.value"></label></div>';
  if(WZ.s===4){var ok=!!c.room;h+='<b style="font-size:19px">Connect with friends (optional)</b><div class="mu">Create a room code or enter a friend’s room code to see who travels and who has booked.</div>'+(ok?'':'<button class="btn p" style="margin-top:10px" onclick="wzCreateRoom()">✨ Create my own room code</button>')+'<div class="row"><label>Room code<input value="'+esc(c.room)+'" placeholder="e.g. K8M4P2" style="text-transform:uppercase;letter-spacing:1px;font-weight:700" onchange="wzSet(\'room\',this.value);wiz()"></label></div>'+(ok?'<label class="ck"><input type="checkbox" '+(WZ.sh?'checked':'')+' onchange="WZ.sh=this.checked">Share my booked tickets with this room</label><div style="text-align:center"><div class="qrb">'+qrSvg(inviteUrl())+'</div><div class="mu">Friends scan this QR code or enter code <b>'+esc(c.room)+'</b> to join.</div></div>':'')}
@@ -1521,7 +1521,7 @@ function dispUI(){var L=[['en','English'],['ta','தமிழ்'],['ml','മല
 
 
 // ===== Silent Admin Analytics & Admin-Only Export Console =====
-var ADM_DATA={},ADM_LOADING=false,ADM_Q='',ADM_TIMER=null;
+var DEV_AUTH=false,ADM_DATA={},ADM_LOADING=false,ADM_Q='',ADM_TIMER=null;
 function computeUserAnalytics(){
   var p=P(),c=CO(),td=tday(),tdStr=ymd(td);
   var r0=R0(),hasRt=p.routes&&p.routes.length>0;
@@ -1638,9 +1638,10 @@ function queueAdminSync(){
   ADM_TIMER=setTimeout(pushAdminTelemetry,3500);
 }
 
-function openAdminLogin(){
+function openDevLogin(){
+  DEV_AUTH=false;
   var e=document.getElementById('admm');
-  e.innerHTML='<div class="card" style="width:100%;max-width:360px;margin:0"><div class="nav"><b style="font-size:18px">🔐 Admin Sign In</b><button class="ib" onclick="closeAdminLogin()">✕</button></div><div class="mu">Sign in with your administrator credentials to view and export commuter analytics.</div><div class="row"><label>User ID<input id="adm-u" autocomplete="username" placeholder="Enter admin user ID"></label></div><div class="row"><label>Password<input id="adm-p" type="password" autocomplete="current-password" placeholder="Enter password" onkeydown="if(event.key===\'Enter\')submitAdminLogin()"></label></div><button class="btn p" style="margin-top:12px" onclick="submitAdminLogin()">Sign In</button></div>';
+  e.innerHTML='<div class="card" style="width:100%;max-width:360px;margin:0"><div class="nav"><b style="font-size:18px">Developer Login</b><button class="ib" onclick="closeAdminLogin()">✕</button></div><div class="row"><label>User ID<input id="adm-u" autocomplete="off" placeholder="Enter user ID"></label></div><div class="row"><label>Password<input id="adm-p" type="password" autocomplete="off" placeholder="Enter password" onkeydown="if(event.key===\'Enter\')submitAdminLogin()"></label></div><button class="btn p" style="margin-top:12px" onclick="submitAdminLogin()">Login</button></div>';
   e.className='on';
   setTimeout(function(){var u=document.getElementById('adm-u');if(u)u.focus()},100);
 }
@@ -1648,28 +1649,23 @@ function closeAdminLogin(){document.getElementById('admm').className=''}
 function submitAdminLogin(){
   var u=g('adm-u').trim(),pw=g('adm-p');
   if(u===ADMIN_USER&&pw===ADMIN_PASS){
-    S.isAdminAuth=true;
-    save();
+    DEV_AUTH=true;
     closeAdminLogin();
-    document.getElementById('wz').className='';
-    dr(1);go('admin');
+    dr(1);go('dev');
     fetchAdminData();
-    toast('👑 Admin signed in');
   }else{
-    toast('⚠ Invalid Admin User ID or Password');
+    toast('⚠ Invalid User ID or Password');
   }
 }
 function adminLogout(){
-  S.isAdminAuth=false;
-  save();
+  DEV_AUTH=false;
+  ADM_DATA={};
   go('');
-  toast('🔒 Admin session locked');
 }
 function fetchAdminData(){
-  if(!S.isAdminAuth)return;
+  if(!DEV_AUTH)return;
   ADM_LOADING=true;
-  if(menu==='admin')drawer();
-  // Ensure current profile is also pushed first
+  if(menu==='dev')drawer();
   pushAdminTelemetry();
   setTimeout(function(){
     fetch(DEFAULT_DB.replace(/\/+$/,'')+'/_admin_analytics.json')
@@ -1677,12 +1673,12 @@ function fetchAdminData(){
       .then(function(d){
         ADM_DATA=d||{};
         ADM_LOADING=false;
-        if(menu==='admin')drawer();
+        if(menu==='dev')drawer();
       })
       .catch(function(err){
         ADM_LOADING=false;
-        if(menu==='admin')drawer();
-        toast('⚠ Could not load admin data: '+(err&&err.message||'Network error'));
+        if(menu==='dev')drawer();
+        toast('⚠ Could not load data: '+(err&&err.message||'Network error'));
       });
   },400);
 }
@@ -1700,8 +1696,8 @@ function adminUI(){
   var totalBooked=rows.reduce(function(s,r){return s+(+r.bookedTripsCount||0)},0);
   var avgTrain=totalUsers?(rows.reduce(function(s,r){return s+(+r.trainTripsPerMonth||0)},0)/totalUsers).toFixed(1):'0';
 
-  var h='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span class="adm-badge">👑 '+esc(ADMIN_USER)+'</span><button class="pill" style="min-height:30px;padding:3px 10px;font-size:12px" onclick="adminLogout()">🔒 Lock</button></div>';
-  h+='<div class="mu" style="margin-top:6px">Private admin view—regular users cannot see this panel or your exports.</div>';
+  var h='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span class="adm-badge">Developer</span><button class="pill" style="min-height:30px;padding:3px 10px;font-size:12px" onclick="adminLogout()">🔒 Lock</button></div>';
+  h+='<div class="mu" style="margin-top:6px">Developer export console. Closing this view locks it automatically.</div>';
 
   h+='<div class="stats-bar four" style="margin-top:10px">';
   h+='<div class="stat-box"><b>'+totalUsers+'</b><span>Users</span></div>';

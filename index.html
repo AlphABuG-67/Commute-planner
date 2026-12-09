@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#0f766e"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Commute Planner">
@@ -165,6 +165,17 @@ body.open #dr{transform:none}body.open #ov{display:block}
 .ghost-out{width:100%;margin-top:16px;padding:11px;border-radius:13px;border:1px solid rgba(220,38,38,.32);background:rgba(220,38,38,.07);color:#ef4444;font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s ease}
 .fetch-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .fetch-grid .btn{margin-top:0;font-size:13px}
+
+.c{position:relative}.c.dO:not(.tv):not(.nb):not(.bk):not(.hl){background:var(--O)}.c.dH:not(.tv):not(.nb):not(.bk):not(.hl){background:var(--H)}
+body.acc .c[data-dt]::after{content:attr(data-dt);position:absolute;top:1px;right:3px;font-size:9px;font-weight:800;opacity:.75}
+.pbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.pbar.pon{flex-direction:column;background:var(--bg);border:2px dashed var(--ac);border-radius:12px;padding:10px}
+.pc{flex:1;min-height:44px;border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;font:inherit;font-weight:700;padding:6px 8px}
+.pc.O{border-color:#16a34a}.pc.H{border-color:#2563eb}.pc.on{color:#fff;background:var(--ac);border-color:var(--ac)}.pc.O.on{background:#16a34a;border-color:#16a34a}.pc.H.on{background:#2563eb;border-color:#2563eb}
+.mode{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-top:8px;padding:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:14px;font:inherit}.mode.on{border-color:var(--ac);background:var(--bg)}.mi2{font-size:24px}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.mchip{min-height:46px;border-radius:12px;border:2px solid;font:inherit;font-weight:700;color:var(--tx)}.mchip.O{background:var(--O);border-color:#16a34a}.mchip.H{background:var(--H);border-color:#2563eb}
+#wz{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:70;align-items:center;justify-content:center;padding:14px;overflow:auto}#wz.on{display:flex}.wzc{width:100%;max-width:420px;margin:auto}
+.qrb{background:#fff;padding:10px;border-radius:12px;display:inline-block;margin-top:10px}
+#ofl{position:fixed;top:0;left:0;right:0;background:#b91c1c;color:#fff;padding:8px 12px;font-size:13px;text-align:center;z-index:80;display:none}#ofl.on{display:block}
 </style>
 </head>
 <body>
@@ -208,7 +219,7 @@ body.open #dr{transform:none}body.open #ov{display:block}
 <div id="pop"></div>
 <div id="dm" onclick="if(event.target===this)closeDay()"></div>
 <div id="cf"></div>
-<div id="ts"></div>
+<div id="wz"></div><div id="ofl">📴 You’re offline. Changes are saved on this phone and will sync when you’re back online.</div><div id="ts"></div>
 <div id="nf" onclick="if(event.target===this)closeNf()"></div>
 <input type="file" id="imp-file" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
 
@@ -219,16 +230,6 @@ body.open #dr{transform:none}body.open #ov{display:block}
 </nav>
 
 <script>
-// PWA Dynamic Manifest for Add-to-Home-Screen
-(function(){
-  try{
-    var icon=document.getElementById('fav').href;
-    var mf={name:'Commute Planner',short_name:'Commute',start_url:'.',display:'standalone',background_color:'#0b1622',theme_color:'#0f766e',icons:[{src:icon,sizes:'192x192',type:'image/svg+xml'},{src:icon,sizes:'512x512',type:'image/svg+xml'}]};
-    var bl=new Blob([JSON.stringify(mf)],{type:'application/manifest+json'});
-    var lk=document.createElement('link');lk.rel='manifest';lk.href=URL.createObjectURL(bl);document.head.appendChild(lk);
-  }catch(e){}
-})();
-
 var CONTACT='anirudhannu70258@gmail.com';
 var D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 var SH={Day:['09:00','18:00'],Evening:['14:00','23:00'],Night:['22:00','07:00'],Off:['','']};
@@ -359,8 +360,6 @@ function trainList(){
 }
 
 // Schedule & Week Logic
-function typ(m){var n=Math.round((pd(m)-pd(P().anchor))/6048e5);return(((n%2)+2)%2===0)?'Office':'Home'}
-function setType(m,t){P().anchor=t==='Office'?m:ymd(add(pd(m),7));P().asked=ymd(sun(new Date()));save();popClose();render()}
 function skip(){P().asked=ymd(sun(new Date()));save();popClose()}
 function isTravel(d){return P().travel.indexOf(d.getDay())>-1}
 function trip(d){return P().trips[ymd(d)]||{}}
@@ -456,7 +455,7 @@ function importBackup(ev){
 }
 
 // Navigation, Modals & Confirmations
-var MENU_TITLES={profile:'👤 Profile',travel:'🚆 Travel details',work:'⏰ Working hours',trains:'🛟 Backup trains',co:'👥 Colleagues',privacy:'🔒 Privacy & security',fb:'💬 Feedback & contact'};
+var MENU_TITLES={profile:'👤 Profile',travel:'🚆 Travel details',work:'⏰ Working hours',sched:'🗓 Office pattern',disp:'🌐 Display & language',trains:'🛟 Backup trains',co:'👥 Colleagues',privacy:'🔒 Privacy & security',fb:'💬 Feedback & contact'};
 function dr(o){document.body.classList.toggle('open',!!o);if(o){menu='';drawer()}}
 function go(m){menu=m;drawer();document.getElementById('dr').scrollTop=0}
 function toast(m){var e=document.getElementById('ts');e.textContent=m;e.className='on';clearTimeout(toast.t);toast.t=setTimeout(function(){e.className=''},2400)}
@@ -515,6 +514,7 @@ function drawer(){
     // Grouped Settings & Support Card
     h+='<div class="set-group">';
     h+='<div class="theme-row"><div style="display:flex;align-items:center;gap:10px"><span class="ico-badge ic-amber" style="width:34px;height:34px;font-size:16px">🎨</span><b style="font-size:14px">Theme</b></div><div class="theme-pills">'+['auto','light','dark'].map(function(m){return'<button class="'+(S.theme===m?'on':'')+'" onclick="setTheme(\''+m+'\')">'+m[0].toUpperCase()+m.slice(1)+'</button>'}).join('')+'</div></div>';
+    h+='<button class="set-row" onclick="go(\'disp\')"><span class="ico-badge ic-amber">🌐</span><div class="set-row-txt"><b>Display &amp; language</b><span>Language, text size, easier reading</span></div><span class="chev">›</span></button>';
     h+='<button class="set-row" onclick="go(\'privacy\')"><span class="ico-badge ic-green">🔒</span><div class="set-row-txt"><b>Privacy &amp; backup</b><span>Storage, JSON export &amp; restore</span></div><span class="chev">›</span></button>';
     h+='<button class="set-row" onclick="go(\'fb\')"><span class="ico-badge ic-purple">💬</span><div class="set-row-txt"><b>Feedback &amp; contact</b><span>Report an issue or suggest an idea</span></div><span class="chev">›</span></button>';
     h+='</div>';
@@ -542,12 +542,14 @@ function sec(m,p,w){
     return h+'<h3>Travel days</h3><div class="mu">Days you usually travel. They are highlighted on the calendar.</div>'+dayBtns('travel',p.travel)+(p.travel.length?'':'<div class="warn" style="margin-top:6px">No travel days chosen. Tap the days you travel.</div>');
   }
   if(m==='work'){
-    h='<div class="mu">Applies to every week. Change it once and it updates everywhere.</div><div class="row"><label>Shift<select onchange="setWork(\'shift\',this.value)">'+Object.keys(SH).map(function(k){return'<option'+(k===w.shift?' selected':'')+'>'+k+'</option>'}).join('')+'</select></label>';
+    h='<button class="btn" onclick="go(\'sched\')">🗓 Office pattern: '+modeLabel()+' ›</button><div class="mu" style="margin-top:8px">Applies to every week. Change it once and it updates everywhere.</div><div class="row"><label>Shift<select onchange="setWork(\'shift\',this.value)">'+Object.keys(SH).map(function(k){return'<option'+(k===w.shift?' selected':'')+'>'+k+'</option>'}).join('')+'</select></label>';
     if(w.shift!=='Off')h+='<label>Start<input type="time" value="'+w.start+'" onchange="setWork(\'start\',this.value)"></label><label>End<input type="time" value="'+w.end+'" onchange="setWork(\'end\',this.value)"></label>';
     h+='</div>';
     if(w.shift!=='Off'&&w.end&&w.end<=w.start)h+='<div class="mu" style="margin-top:6px">🌙 Night shift: ends next morning at '+w.end+'.</div>';
     return h+'<h3>Working days</h3>'+dayBtns('days',w.days);
   }
+  if(m==='sched')return schedUI();
+  if(m==='disp')return dispUI();
   if(m==='trains'){
     var ds=dirs();if(ds.indexOf(dir)<0)dir=ds[0]||'';
     return'<label class="mu">Select route direction<select onchange="setDir(this.value)">'+ds.map(function(k){return'<option'+(k===dir?' selected':'')+'>'+esc(k)+'</option>'}).join('')+'</select></label>'+trainList()+'<div class="mu" style="margin-top:10px">Built-in times are from public timetables. Always confirm on IRCTC before booking.</div>';
@@ -605,17 +607,12 @@ function fx(url,opt){return fetch(url,opt).then(function(r){return r.text().then
 function copyRules(){try{navigator.clipboard.writeText(RULES);toast('📋 Rules copied. Paste them in Firebase › Rules')}catch(e){prompt('Copy these rules:',RULES)}}
 function openRt(i,rev){var r=P().routes[i];if(!r)return;dir=rev?r.b+' → '+r.a:r.a+' → '+r.b;go('trains')}
 var FR={};
-var RULES=JSON.stringify({rules:{".read":false,".write":false,rooms:{"$room":{trips:{".read":true,"$date":{"$uid":{".write":true,".validate":"newData.hasChildren(['n','to','t'])",n:V40,c:V40,to:V40,tr:V40,t:{".validate":"newData.isNumber()"},bk:{".validate":"newData.isBoolean()"},"$other":{".validate":false}}}},feed:{".read":true,"$id":{".write":"!data.exists() && newData.exists()",".validate":"newData.hasChildren(['u','n','d','a','t'])",u:{".validate":"newData.isString() && newData.val().length <= 80"},n:V40,d:{".validate":"newData.isString() && newData.val().length <= 12"},a:{".validate":"newData.isString() && newData.val().length <= 10"},t:{".validate":"newData.isNumber()"},"$other":{".validate":false}}},members:{".read":true,"$m":{".write":true,".validate":"newData.hasChildren(['n','s'])",n:V40,c:V40,s:{".validate":"newData.isNumber()"},u:{".validate":"newData.isNumber()"},"$other":{".validate":false}}}}}}},null,1);
-function hb(u){var c=CO();if(!c.on||!c.db||!c.room)return;var o={n:P().name,c:P().company||'',s:Date.now()};if(u)o.u=Date.now();fx(base()+'members/'+me()+'.json',{method:'PATCH',body:JSON.stringify(o)}).catch(function(e){csSet(false,e.message)})}
-function friends(){var c=CO();if(!c.db||!c.room)return'<div class="mu">Add the database URL and room code above to see your friends.</div>';var ids=Object.keys(FR).sort(function(a,b){return(FR[b].s||0)-(FR[a].s||0)}),m=me();
- if(!ids.length)return'<div class="mu">No friends have joined yet. Send them your invite link. They appear here once they turn on “Share my booked tickets”.</div>';
- return ids.map(function(i){var f=FR[i],on=Date.now()-(f.s||0)<70000;return'<div class="tr" style="display:flex;gap:10px;align-items:center"><span class="ico-badge ic-blue" style="font-weight:800">'+esc(ini(f.n))+'</span><div style="flex:1;min-width:0"><b>'+esc(f.n)+(i===m?' (you)':'')+'</b>'+(f.c?' <span class="mu">· '+esc(f.c)+'</span>':'')+'<div class="mu">'+(on?'<span style="color:#16a34a;font-weight:700">● Online now</span>':'Last seen '+esc(ago(f.s||0)))+(f.u?' · updated '+esc(ago(f.u)):'')+'</div></div></div>'}).join('')}
 function pub(k){var c=CO();if(!c.on||!c.db||!c.room)return;var d=pd(k),t=trip(d),u=cu(k)+'/'+me()+'.json',on=t.going||t.booked;
- fx(u,on?{method:'PUT',body:JSON.stringify({n:P().name,c:P().company||'',to:destOf(d),tr:t.train||'',t:Date.now(),bk:!!t.booked})}:{method:'DELETE'}).then(function(){csSet(true);hb(true);syncCo()}).catch(function(e){csSet(false,e.message);toast('⚠ Sharing failed. Open Menu › Colleagues › Test connection')})}
+ fx(u,on?{method:'PUT',body:JSON.stringify({n:P().name,c:CO().level==='basic'?'':(P().company||''),to:destOf(d),tr:CO().level==='basic'?'':(t.train||''),t:Date.now(),bk:!!t.booked})}:{method:'DELETE'}).then(function(){csSet(true);hb(true);syncCo()}).catch(function(e){if(!navigator.onLine)return;csSet(false,e.message);toast('⚠ Sharing failed. Open Menu › Colleagues › Test connection')})}
 function ev(k,a){var c=CO();if(!c.on||!c.db||!c.room)return;fx(base()+'feed.json',{method:'POST',body:JSON.stringify({u:me(),n:P().name,d:k,a:a,t:Date.now()})}).then(function(){hb(true)}).catch(function(e){csSet(false,e.message)})}
 function syncCo(){var c=CO();if(!c.db||!c.room)return;var b=base();
  Promise.all([fx(b+'trips.json').catch(function(e){csSet(false,e.message)}),fx(b+'feed.json?orderBy=%22%24key%22&limitToLast=40').catch(function(){return null}),fx(b+'members.json').catch(function(){return null})]).then(function(a){
-  if(a[0]===undefined)return;csSet(true);FR=a[2]||{};var fl=document.getElementById('fl');if(fl)fl.innerHTML=friends();
+  if(a[0]===undefined)return;csSet(true);FR=a[2]||{};FRL=true;var fl=document.getElementById('fl');if(fl)fl.innerHTML=friends();
   var fo=a[1]||{},f=Object.keys(fo).map(function(k){return fo[k]});f.sort(function(x,y){return x.t-y.t});
   var h=JSON.stringify([a[0],f]);if(h===lastH)return;var first=lastH==='',pm=NF.length?NF[NF.length-1].t:0;lastH=h;ALL=a[0]||{};NF=f;
   if(c.seen==null){c.seen=Date.now();save()}
@@ -630,16 +627,6 @@ function coTest(){var c=CO();c.db=g('cdb').trim();c.room=g('crm').replace(/[^a-z
  var st=function(n,p){return p.then(function(){r.push('✓ '+n)}).catch(function(e){r.push('✗ '+n+' — '+e.message)})};
  st('Read bookings',fx(b+'trips.json')).then(function(){return st('Write a booking',fx(tu,{method:'PUT',body:JSON.stringify({n:'test',c:'',to:'x',tr:'',t:Date.now(),bk:true})}))}).then(function(){return st('Remove test booking',fx(tu,{method:'DELETE'}))}).then(function(){return st('Read notifications',fx(b+'feed.json?orderBy=%22%24key%22&limitToLast=1'))}).then(function(){return st('Write friend entry',fx(mu,{method:'PUT',body:JSON.stringify({n:'test',c:'',s:Date.now()})}))}).then(function(){return st('Read friend list',fx(b+'members.json'))}).then(function(){return fx(mu,{method:'DELETE'}).catch(function(){})}).then(function(){
   var ok=r.every(function(x){return x.charAt(0)==='✓'});ct.innerHTML=r.map(esc).join('<br>')+(ok?'<br><b>All good. Sharing should work.</b>':'<br><b>Fix: copy the rules below and publish them in Firebase.</b>');csSet(ok,'Some checks failed. Update your Firebase rules.');if(ok)syncCo()})}
-function coUI(){var c=CO();
- return'<h3>Colleagues</h3><div class="mu">See who is travelling and who has booked on each date. Your trips are shared only if you turn this on.</div><div class="row"><label>Database URL<input id="cdb" value="'+esc(c.db)+'" placeholder="https://xxx-default-rtdb.firebaseio.com" onchange="coSave(CO().on)"></label><label>Room code<input id="crm" value="'+esc(c.room)+'" onchange="coSave(CO().on)"></label></div><label class="ck"><input type="checkbox" '+(c.on?'checked':'')+' onchange="coSave(this.checked)">Share my booked tickets</label><div id="cs" style="margin-top:10px">'+csHtml()+'</div><h3>Friends in this room</h3><div id="fl">'+friends()+'</div><button class="btn p" onclick="coInvite()">🔗 Copy invite link</button><button class="btn" onclick="coTest()">🩺 Test connection</button><div id="ct" class="mu" style="margin-top:6px"></div><button class="btn" onclick="copyRules()">📋 Copy Firebase rules</button><div class="mu" style="margin-top:6px">If a test says “Permission denied”: Firebase › Realtime Database › Rules, select all, paste the copied rules, tap Publish.</div>'}
-function loadCo(){
-  var el=document.getElementById('co');if(!el||!sel)return;var c=CO();
-  if(!c.db||!c.room){el.textContent='👥 Add your colleague room in the ☰ menu to see who is travelling.';return}
-  if(CS.ok===false){el.innerHTML='<span class="warn">⚠ Sharing is not working: '+esc(CS.msg)+'</span>';return}
-  var k=sel,d=pd(k),o=ALL[k]||{},m=me(),dest=destOf(d),ids=Object.keys(o),b=ids.filter(function(i){return o[i].bk}).length;
-  ids.sort(function(x,y){return(o[y].bk?1:0)-(o[x].bk?1:0)});
-  el.innerHTML=ids.length?'👥 <b>'+b+' of '+ids.length+' travelling on '+esc(fmt(d))+' '+(b===1?'has':'have')+' booked</b>'+ids.map(function(i){var r=o[i];return'<div>'+(r.bk?'✓':'⏳')+' '+(i===m?'You':esc(r.n))+(r.c&&i!==m?' ('+esc(r.c)+')':'')+' → '+esc(r.to)+((r.to||'').toLowerCase()===dest.toLowerCase()?' <span class="mu">· same place</span>':'')+(r.tr?' · '+esc(r.tr):'')+(r.bk?'':' · not booked yet')+'</div>'}).join(''):'👥 Nobody has shared a trip for '+esc(fmt(d))+' yet.'+(c.on?'':' Turn on sharing in the ☰ menu to share yours.');
-}
 function evTxt(e){return esc(e.n)+({booked:' booked a ticket for ',unbook:' cancelled the ticket for ',going:' is travelling on ',cancel:' is no longer travelling on '}[e.a]||' updated ')+esc(fmt(pd(e.d)))}
 function unread(){var c=CO(),m=me();return NF.filter(function(e){return e.t>(c.seen||0)&&e.u!==m})}
 function bell(){var n=unread().length;[].forEach.call(document.querySelectorAll('.bdg'),function(e){e.textContent=n>9?'9+':n;e.style.display=n?'block':'none'})}
@@ -704,14 +691,14 @@ function monthStats(f,last){
 // Calendar Grid
 function cal(){
   var now=new Date(),f=new Date(now.getFullYear(),now.getMonth()+mo,1),last=new Date(f.getFullYear(),f.getMonth()+1,0),s=sun(f),td=tday(),h='';
-  h+='<div class="card"><div class="nav"><button class="ib" onclick="mo--;render()">‹</button><b>'+f.toLocaleString('en',{month:'long',year:'numeric'})+'</b><button class="ib" onclick="mo++;render()">›</button></div><div class="dn">'+D.map(function(d){return'<div>'+d+'</div>'}).join('')+'</div>';
+  h+='<div class="card"><div class="nav"><button class="ib" onclick="mo--;render()">‹</button><b>'+f.toLocaleString('en',{month:'long',year:'numeric'})+'</b><button class="ib" onclick="mo++;render()">›</button></div>'+paintBar()+'<div class="dn">'+D.map(function(d){return'<div>'+d+'</div>'}).join('')+'</div>';
   while(s<=last){
-    h+='<div class="wk '+(typ(ymd(s))==='Office'?'O':'H')+'">';
+    var wt=weekTone(s);h+='<div class="wk '+(wt==='Office'?'O':wt==='Home'?'H':'')+'">';
     for(var i=0;i<7;i++){
       var d=add(s,i),k=ymd(d),tr=trip(d),tv=isTravel(d)||tr.going||tr.booked,bk=tr.booked,mk=markOf(k);
-      var c='c'+(bk?' bk':(mk?' hl':(tv?(d>=td&&tr.going?' nb':' tv'):'')))+(k===sel&&dmOpen?' sel':'');
+      var c='c'+(bk?' bk':(mk?' hl':(tv?(d>=td&&tr.going?' nb':' tv'):'')))+(k===sel&&dmOpen?' sel':'')+(wt==='Mixed'&&P().work.days.indexOf(d.getDay())>-1?(dayType(d)==='Office'?' dO':' dH'):'');
       var ico=bk?'✓':(mk==='holiday'?'🎉':(mk==='leave'?'🌴':(tv?'🚆':'')));
-      h+='<div class="'+c+'" onclick="openDay(\''+k+'\')"><span class="'+(d.getMonth()!==f.getMonth()?'o':'')+(+d===+td?' t':'')+'">'+d.getDate()+'</span><i>'+ico+(P().notes[k]?'•':'')+'</i>'+fr(k)+'</div>';
+      h+='<div class="'+c+'"'+dtAttr(d)+' onclick="'+(PB&&PM?'paintDay':'openDay')+'(\''+k+'\')"><span class="'+(d.getMonth()!==f.getMonth()?'o':'')+(+d===+td?' t':'')+'">'+d.getDate()+'</span><i>'+ico+(P().notes[k]?'•':'')+'</i>'+fr(k)+'</div>';
     }
     h+='</div>';s=add(s,7);
   }
@@ -727,6 +714,7 @@ function detail(){
   var h='<div class="card"><b style="font-size:17px">'+fmt(d)+'</b> <span class="mu">· '+(t==='Office'?'🏢 Office week':'🏠 WFH week')+'</span>';
   h+='<div class="seg"><button class="'+(t==='Home'?'on':'')+'" onclick="setType(\''+m+'\',\'Home\')">🏠 Home week</button><button class="'+(t==='Office'?'on':'')+'" onclick="setType(\''+m+'\',\'Office\')">🏢 Office week</button></div>';
 
+  h+=dayRow(d);
   // Holiday / Leave Marker
   h+='<div class="seg"><button class="'+(!mk?'on':'')+'" onclick="setMark(\'\')">Regular day</button><button class="'+(mk==='holiday'?'on':'')+'" onclick="setMark(\'holiday\')">🎉 Holiday</button><button class="'+(mk==='leave'?'on':'')+'" onclick="setMark(\'leave\')">🌴 Leave</button></div>';
 
@@ -741,13 +729,13 @@ function detail(){
     var cs=cities();if(cs.indexOf(curDest)<0)curDest='Other';
     var finalDest=destOf(d),finalOrig=origOf(d);
 
-    h+='<div class="bx"><b>🚆 '+esc(dd)+'</b>';
+    h+='<div class="bx"><b>🚆 '+esc(dd)+'</b>'+modeRow(tr);
     h+='<div class="row"><label>Trip to<select onchange="setTrip(\'dest\',this.value)">'+cs.map(function(x){return'<option'+(curDest===x?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></label></div>';
     if(curDest==='Other'){
       h+='<div class="row"><label>Enter your destination city<input list="city-list" placeholder="e.g. Kochi, Hyderabad, Pune..." value="'+esc(tr.customDest||'')+'" oninput="setTrip(\'customDest\',this.value)" onchange="render()"></label></div>';
     }
 
-    if(c){
+    if(trMode(tr)!=='Train'){h+=otherLinks(finalOrig,finalDest,tr)}else if(c){
       h+='<div style="margin-top:10px">📅 '+(bd>tday()?'<b>Book on '+fmt(bd)+'</b> (opens in '+Math.round((bd-tday())/864e5)+' days)':'<b>Booking is open now</b> (opened '+fmt(bd)+')')+'</div>';
       if(bd>=tday()){
         h+='<button class="btn sm" onclick="downloadICS(\''+sel+'\')">⏰ Set 7:55 AM reminder (.ics)</button>';
@@ -761,14 +749,14 @@ function detail(){
     h+='<label class="ck"><input type="checkbox" '+(tr.going||tr.booked?'checked':'')+' onchange="setTrip(\'going\',this.checked)">I’m travelling this day</label>';
     h+='<label class="ck"><input type="checkbox" '+(tr.booked?'checked':'')+' onchange="setTrip(\'booked\',this.checked)">Ticket booked</label>';
 
-    h+='<div class="row"><label>Train no. / name<input placeholder="e.g. 12601 Mangalore Mail" value="'+esc(tr.train||'')+'" onchange="setTrip(\'train\',this.value)"></label></div>';
+    h+='<div class="row"><label>'+trLabel(tr)+'<input placeholder="'+trPh(tr)+'" value="'+esc(tr.train||'')+'" onchange="setTrip(\'train\',this.value)"></label></div>';
     h+='<div class="row"><label>Coach &amp; Seat<input placeholder="e.g. B3 / 42" value="'+esc(tr.seat||'')+'" onchange="setTrip(\'seat\',this.value)"></label><label>PNR (optional)<input placeholder="10-digit PNR" value="'+esc(tr.pnr||'')+'" onchange="setTrip(\'pnr\',this.value)"></label></div>';
     h+='<div class="row"><label>Ticket Fare ₹ (optional)<input type="number" inputmode="numeric" placeholder="e.g. 680" value="'+esc(tr.fare||'')+'" onchange="setTrip(\'fare\',this.value);render()"></label></div>';
 
     if(tr.going||tr.booked){
       h+='<button class="btn wa-btn" onclick="shareWA(\''+sel+'\')">💬 Share trip on WhatsApp</button>';
     }
-    if(finalDest&&finalDest!=='Other'){
+    if(trMode(tr)==='Train'&&finalDest&&finalDest!=='Other'){
       h+='<div style="margin-top:8px"><a class="btn" href="https://www.ixigo.com/by-train-rail/'+slug(finalOrig)+'-to-'+slug(finalDest)+'-by-train" target="_blank" rel="noopener">🔎 Find trains: '+esc(finalOrig)+' → '+esc(finalDest)+'</a></div>';
     }
     h+='<div id="co" class="mu" style="margin-top:10px"></div></div>';
@@ -783,7 +771,153 @@ function render(){
   if(dmOpen)showDay();
 }
 
-inviteLoad();render();popup();syncCo();setInterval(syncCo,5000);hb();setInterval(hb,30000);
+inviteLoad();// ===== Flexible office schedule =====
+var MODES=[['alt','🔁','Alternate weeks','One week office, one week WFH'],['cycle','🔢','Custom cycle','For example 1 week office, 3 weeks WFH'],['months','📅','Pick months','Office only in the months you choose'],['every','🏢','Always office','Every week is an office week'],['wfh','🏠','Always WFH','Every week is a work-from-home week']];
+var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var PB=false,PM='O',PS='day';
+function typ(m){var p=P(),pt=p.pat||{mode:'alt'},o=(p.wk||{})[m];if(o)return o;var d=pd(m);
+ if(pt.mode==='every')return'Office';if(pt.mode==='wfh')return'Home';
+ if(pt.mode==='months')return(pt.months||[]).indexOf(add(d,3).getMonth())>-1?'Office':'Home';
+ var n=Math.round((d-pd(p.anchor))/6048e5),a=pt.mode==='cycle'?(+pt.off||1):1,b=pt.mode==='cycle'?(+pt.home||1):1,L=a+b,r=((n%L)+L)%L;return r<a?'Office':'Home'}
+function setType(m,t){var p=P(),pt=p.pat||(p.pat={mode:'alt'});p.wk=p.wk||{};delete p.wk[m];var a=pt.mode==='cycle'?(+pt.off||1):1;
+ if(pt.mode==='alt'||pt.mode==='cycle')p.anchor=t==='Office'?m:ymd(add(pd(m),-7*a));else p.wk[m]=t;
+ p.asked=ymd(sun(new Date()));save();popClose();render()}
+function dayType(d){var p=P(),v=(p.dov||{})[ymd(d)];if(v)return v==='O'?'Office':'Home';var t=typ(ymd(sun(d)));
+ if(t==='Office'&&p.officeDays&&p.work.days.indexOf(d.getDay())>-1&&p.officeDays.indexOf(d.getDay())<0)return'Home';return t}
+function weekTone(s){var p=P(),a=[];for(var i=0;i<7;i++)if(p.work.days.indexOf(i)>-1)a.push(dayType(add(s,i)));if(!a.length)return typ(ymd(s));return a.every(function(x){return x===a[0]})?a[0]:'Mixed'}
+function dtAttr(d){var p=P();return p.work.days.indexOf(d.getDay())>-1?' data-dt="'+(dayType(d)==='Office'?'O':'H')+'"':''}
+function modeLabel(){var m=(P().pat||{}).mode||'alt';return MODES.filter(function(x){return x[0]===m})[0][2]}
+function paintBar(){if(!PB)return'<div class="pbar"><button class="pill" onclick="PB=true;PM=\'O\';render()">✏️ Plan days</button><button class="pill" onclick="openSched()">🗓 Office pattern</button></div>';
+ var ch=function(v,l,cls){return'<button class="pc '+cls+(PM===v?' on':'')+'" onclick="PM=\''+v+'\';render()">'+l+'</button>'},sc=function(v,l){return'<button class="pc'+(PS===v?' on':'')+'" onclick="PS=\''+v+'\';render()">'+l+'</button>'};
+ return'<div class="pbar pon"><div class="mu"><b>Paint your days.</b> Choose a colour, then tap dates.</div><div class="seg">'+ch('O','🏢 Office','O')+ch('H','🏠 WFH','H')+ch('X','⌫ Clear','X')+'</div><div class="seg">'+sc('day','One day')+sc('week','Whole week')+sc('month','Whole month')+'</div><button class="btn p" onclick="PB=false;render()">✓ Done</button></div>'}
+function paintDay(k){var p=P(),d=pd(k),L=[];p.dov=p.dov||{};
+ if(PS==='day')L=[d];else if(PS==='week'){var s=sun(d);for(var i=0;i<7;i++)L.push(add(s,i))}else for(var x=new Date(d.getFullYear(),d.getMonth(),1);x.getMonth()===d.getMonth();x=add(x,1))L.push(x);
+ L.forEach(function(x){if(PS!=='day'&&p.work.days.indexOf(x.getDay())<0)return;var q=ymd(x);if(PM==='X')delete p.dov[q];else p.dov[q]=PM});save();render()}
+function openSched(){dr(1);go('sched')}
+function setMode(m){var p=P(),pt=p.pat=p.pat||{mode:'alt'};var was=pt.mode;pt.mode=m;if(m==='cycle'&&was!=='cycle'){pt.off=1;pt.home=3}if(m==='months'&&!pt.months)pt.months=[];save();drawer();render()}
+function setCyc(k,v){var pt=P().pat;pt[k]=Math.max(1,Math.min(12,parseInt(v)||1));save();drawer();render()}
+function togMonth(i){var pt=P().pat,a=pt.months=pt.months||[],x=a.indexOf(i);x>-1?a.splice(x,1):a.push(i);save();drawer();render()}
+function togOD(i){var p=P(),od=p.officeDays||p.work.days.slice(),x=od.indexOf(i);x>-1?od.splice(x,1):od.push(i);p.officeDays=od.length===p.work.days.length?null:od;save();drawer();render()}
+function clearPaint(){P().dov={};save();drawer();render();toast('Painted days cleared')}
+function schedUI(){var p=P(),pt=p.pat||{mode:'alt'},w=p.work,tw=ymd(sun(new Date())),od=p.officeDays||w.days;
+ var h='<div class="mu">Choose how your office days work. <b style="color:#16a34a">Green means office</b>, <b style="color:#2563eb">blue means WFH</b>. Fine-tune single dates later with ✏️ Plan days on the calendar.</div><h3>How often are you in the office?</h3>'+MODES.map(function(m){return'<button class="mode'+(pt.mode===m[0]?' on':'')+'" onclick="setMode(\''+m[0]+'\')"><span class="mi2">'+m[1]+'</span><span><b>'+m[2]+'</b><br><span class="mu">'+m[3]+'</span></span></button>'}).join('');
+ if(pt.mode==='cycle')h+='<div class="row"><label>Office weeks<input type="number" min="1" max="12" value="'+(pt.off||1)+'" onchange="setCyc(\'off\',this.value)"></label><label>WFH weeks<input type="number" min="1" max="12" value="'+(pt.home||1)+'" onchange="setCyc(\'home\',this.value)"></label></div>';
+ if(pt.mode==='months')h+='<h3>Office months</h3><div class="mu">Tap a month. Green = office, blue = WFH.</div><div class="mgrid">'+MN.map(function(n,i){return'<button class="mchip '+((pt.months||[]).indexOf(i)>-1?'O':'H')+'" onclick="togMonth('+i+')">'+n+'</button>'}).join('')+'</div>';
+ if(pt.mode==='alt'||pt.mode==='cycle')h+='<h3>Where does it start?</h3><div class="mu">This week is…</div><div class="seg"><button class="'+(typ(tw)==='Office'?'on':'')+'" onclick="setType(\''+tw+'\',\'Office\');drawer()">🏢 Office</button><button class="'+(typ(tw)==='Home'?'on':'')+'" onclick="setType(\''+tw+'\',\'Home\');drawer()">🏠 WFH</button></div>';
+ h+='<h3>Office days in an office week</h3><div class="mu">Tap to switch a weekday. Green = office day, blue = WFH day.</div><div class="seg">'+D.map(function(n,i){return w.days.indexOf(i)<0?'':'<button class="pc '+(od.indexOf(i)>-1?'O':'H')+' on" onclick="togOD('+i+')">'+n+'</button>'}).join('')+'</div>';
+ if(Object.keys(p.dov||{}).length)h+='<button class="btn" onclick="clearPaint()">⌫ Clear painted days ('+Object.keys(p.dov).length+')</button>';
+ return h}
+function dayRow(d){var k=ymd(d),v=(P().dov||{})[k]||'';return'<div class="mu" style="margin-top:8px">This day</div><div class="seg"><button class="pc O'+(v==='O'?' on':'')+'" onclick="setDov(\'O\')">🏢 Office</button><button class="pc H'+(v==='H'?' on':'')+'" onclick="setDov(\'H\')">🏠 WFH</button><button class="pc'+(!v?' on':'')+'" onclick="setDov(\'\')">Auto</button></div>'}
+function setDov(v){var p=P();p.dov=p.dov||{};if(v)p.dov[sel]=v;else delete p.dov[sel];save();render()}
+// ===== Other transport =====
+function trMode(t){return t.mode||'Train'}
+function modeRow(t){return'<div class="row"><label>Travelling by<select onchange="setTrip(\'mode\',this.value)">'+['Train','Bus','Flight','Car'].map(function(x){return'<option'+(trMode(t)===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label></div>'}
+function trLabel(t){return({Train:'Train no. / name',Bus:'Bus name / operator',Flight:'Flight no.',Car:'Notes (car / cab)'})[trMode(t)]}
+function trPh(t){return({Train:'e.g. 12601 Mangalore Mail',Bus:'e.g. KSRTC Airavat',Flight:'e.g. 6E 123',Car:'e.g. Share cab with Ravi'})[trMode(t)]}
+function otherLinks(o,d,t){var m=trMode(t),u=m==='Bus'?'https://www.redbus.in/bus-tickets/'+slug(o)+'-to-'+slug(d):m==='Flight'?'https://www.google.com/travel/flights?q='+encodeURIComponent('Flights from '+o+' to '+d):'https://www.google.com/maps/dir/'+encodeURIComponent(o)+'/'+encodeURIComponent(d);
+ return'<div style="margin-top:8px"><a class="btn" href="'+u+'" target="_blank" rel="noopener">🔎 '+(m==='Bus'?'Find buses':m==='Flight'?'Find flights':'Open route map')+': '+esc(o)+' → '+esc(d)+'</a></div>'}
+// ===== Display, language, accessibility =====
+var LG={
+ta:{'Menu':'மெனு','Today':'இன்று','Alerts':'அறிவிப்புகள்','Travel details':'பயண விவரங்கள்','Working hours':'வேலை நேரம்','Backup trains':'மாற்று ரயில்கள்','Colleagues':'சக ஊழியர்கள்','Profile':'சுயவிவரம்','Theme':'தீம்','Log out & clear device':'வெளியேறு & தரவை அழி','Privacy & backup':'தனியுரிமை & காப்புப்பிரதி','Feedback & contact':'கருத்து & தொடர்பு','Home':'வீடு','Office':'அலுவலகம்','Travel':'பயணம்','Pending':'நிலுவையில்','Booked ✓':'பதிவு ✓','Holiday/Leave':'விடுமுறை/விடுப்பு','I’m travelling this day':'இந்த நாள் நான் பயணம் செய்கிறேன்','Ticket booked':'டிக்கெட் பதிவு செய்யப்பட்டது','Notes for this day':'இந்த நாளுக்கான குறிப்புகள்','Trip to':'பயண இடம்','Regular day':'சாதாரண நாள்','Holiday':'விடுமுறை','Leave':'விடுப்பு','Home week':'வீட்டு வாரம்','Office week':'அலுவலக வாரம்','Save':'சேமி','Cancel':'ரத்து செய்','Delete':'நீக்கு','Next trip':'அடுத்த பயணம்','Trips':'பயணங்கள்','Booked':'பதிவு','Spent':'செலவு','Auto':'தானியங்கி','Light':'வெளிச்சம்','Dark':'இருள்'},
+ml:{'Menu':'മെനു','Today':'ഇന്ന്','Alerts':'അറിയിപ്പുകൾ','Travel details':'യാത്രാ വിവരങ്ങൾ','Working hours':'ജോലി സമയം','Backup trains':'ബദൽ ട്രെയിനുകൾ','Colleagues':'സഹപ്രവർത്തകർ','Profile':'പ്രൊഫൈൽ','Theme':'തീം','Log out & clear device':'ലോഗ് ഔട്ട് & ഡാറ്റ മായ്ക്കുക','Privacy & backup':'സ്വകാര്യതയും ബാക്കപ്പും','Feedback & contact':'അഭിപ്രായവും ബന്ധപ്പെടലും','Home':'വീട്','Office':'ഓഫീസ്','Travel':'യാത്ര','Pending':'ബാക്കി','Booked ✓':'ബുക്ക് ✓','Holiday/Leave':'അവധി/ലീവ്','I’m travelling this day':'ഈ ദിവസം ഞാൻ യാത്ര ചെയ്യുന്നു','Ticket booked':'ടിക്കറ്റ് ബുക്ക് ചെയ്തു','Notes for this day':'ഈ ദിവസത്തെ കുറിപ്പുകൾ','Trip to':'യാത്ര ചെയ്യുന്ന സ്ഥലം','Regular day':'സാധാരണ ദിവസം','Holiday':'അവധി','Leave':'ലീവ്','Home week':'വീട്ടിലെ ആഴ്ച','Office week':'ഓഫീസ് ആഴ്ച','Save':'സേവ് ചെയ്യുക','Cancel':'റദ്ദാക്കുക','Delete':'ഇല്ലാതാക്കുക','Next trip':'അടുത്ത യാത്ര','Trips':'യാത്രകൾ','Booked':'ബുക്ക്','Spent':'ചെലവ്','Auto':'ഓട്ടോ','Light':'ലൈറ്റ്','Dark':'ഡാർക്ക്'},
+hi:{'Menu':'मेनू','Today':'आज','Alerts':'सूचनाएँ','Travel details':'यात्रा विवरण','Working hours':'काम के घंटे','Backup trains':'वैकल्पिक ट्रेनें','Colleagues':'सहकर्मी','Profile':'प्रोफ़ाइल','Theme':'थीम','Log out & clear device':'लॉग आउट और डेटा हटाएँ','Privacy & backup':'गोपनीयता और बैकअप','Feedback & contact':'सुझाव और संपर्क','Home':'घर','Office':'ऑफ़िस','Travel':'यात्रा','Pending':'बाकी','Booked ✓':'बुक ✓','Holiday/Leave':'छुट्टी/अवकाश','I’m travelling this day':'मैं इस दिन यात्रा कर रहा हूँ','Ticket booked':'टिकट बुक हो गया','Notes for this day':'इस दिन के नोट्स','Trip to':'यात्रा का स्थान','Regular day':'सामान्य दिन','Holiday':'छुट्टी','Leave':'अवकाश','Home week':'घर का सप्ताह','Office week':'ऑफ़िस का सप्ताह','Save':'सहेजें','Cancel':'रद्द करें','Delete':'हटाएँ','Next trip':'अगली यात्रा','Trips':'यात्राएँ','Booked':'बुक','Spent':'खर्च','Auto':'ऑटो','Light':'लाइट','Dark':'डार्क'}};
+function trTxt(o){var d=LG[S.lang];if(!d)return o;var m=/^([^A-Za-z]*)([A-Za-z][\s\S]*?)(\s*)$/.exec(o);if(!m)return o;var t=d[m[2]];return t?m[1]+t+m[3]:o}
+function trAll(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),a=[],n;while(n=w.nextNode())a.push(n);a.forEach(function(n){if(n.__o===undefined)n.__o=n.nodeValue;var t=S.lang&&S.lang!=='en'?trTxt(n.__o):n.__o;if(n.nodeValue!==t)n.nodeValue=t})}
+function applyDisplay(){document.body.style.zoom=({s:.92,n:1,l:1.12,x:1.25})[S.fs||'n'];document.body.classList.toggle('acc',!!S.acc);trAll(document.body)}
+function setLang(l){S.lang=l;save();applyDisplay();drawer()}
+function setFs(v){S.fs=v;save();applyDisplay();drawer()}
+function togAcc(v){S.acc=v;save();applyDisplay()}
+function dispUI(){var L=[['en','English'],['ta','தமிழ்'],['ml','മലയാളം'],['hi','हिन्दी']],F=[['s','Small'],['n','Normal'],['l','Large'],['x','Extra large']];
+ return'<h3>Language</h3><div class="seg">'+L.map(function(x){return'<button class="'+((S.lang||'en')===x[0]?'on':'')+'" onclick="setLang(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div><div class="mu" style="margin-top:6px">Main menus and buttons are translated. Longer messages stay in English for now. Tell me any wording to improve.</div><h3>Text size</h3><div class="seg">'+F.map(function(x){return'<button class="'+((S.fs||'n')===x[0]?'on':'')+'" onclick="setFs(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div><h3>Easier to read</h3><label class="ck"><input type="checkbox" '+(S.acc?'checked':'')+' onchange="togAcc(this.checked)">Show O / H letters on days (not only colours)</label>'}
+// ===== Offline =====
+function ofl(){var e=document.getElementById('ofl');if(e)e.className=navigator.onLine?'':'on'}
+addEventListener('online',function(){ofl();if(CO().on){Object.keys(P().trips).forEach(pub);hb(true)}syncCo();toast('Back online. Syncing…')});addEventListener('offline',ofl);
+// ===== First-run wizard =====
+var WZ={s:1,n:'',c:'',t:'Office',h:'',o:'',m:'alt',sh:true};
+function wizNeeded(){var p=P();return !S.onb&&!p.asked&&!Object.keys(p.trips).length}
+function wizOrPopup(){if(wizNeeded()){WZ.n=P().name==='Me'?'':P().name;WZ.c=P().company||'';wiz()}else popup()}
+function wzSet(k,v){var c=CO();if(k==='db')c.db=v.trim();else c.room=v.replace(/[^a-zA-Z0-9]/g,'');save()}
+function wiz(){var c=CO(),h='<div class="card wzc"><div class="mu">Step '+WZ.s+' of 3</div>',e=document.getElementById('wz');
+ if(WZ.s===1)h+='<b style="font-size:21px">Welcome 👋</b><div class="mu">Set up your commute planner in 3 quick steps.</div><div class="row"><label>Your name<input value="'+esc(WZ.n)+'" oninput="WZ.n=this.value"></label><label>Company<input value="'+esc(WZ.c)+'" oninput="WZ.c=this.value"></label></div><b style="display:block;margin-top:14px">This week, are you…</b><div class="seg"><button class="pc O'+(WZ.t==='Office'?' on':'')+'" onclick="WZ.t=\'Office\';wiz()">🏢 In office</button><button class="pc H'+(WZ.t==='Home'?' on':'')+'" onclick="WZ.t=\'Home\';wiz()">🏠 WFH</button></div>';
+ if(WZ.s===2)h+='<b style="font-size:19px">Your route and schedule</b><div class="row"><label>Home town<input value="'+esc(WZ.h)+'" placeholder="Thalassery" oninput="WZ.h=this.value"></label><label>Office city<input value="'+esc(WZ.o)+'" placeholder="Chennai" oninput="WZ.o=this.value"></label></div><b style="display:block;margin-top:14px">How often are you in office?</b>'+MODES.filter(function(m){return m[0]!=='months'}).map(function(m){return'<button class="mode'+(WZ.m===m[0]?' on':'')+'" onclick="WZ.m=\''+m[0]+'\';wiz()"><span class="mi2">'+m[1]+'</span><span><b>'+m[2]+'</b><br><span class="mu">'+m[3]+'</span></span></button>'}).join('')+'<div class="mu" style="margin-top:6px">You can pick months or paint exact days later in the menu.</div>';
+ if(WZ.s===3){var ok=c.db&&c.room;h+='<b style="font-size:19px">Invite friends (optional)</b><div class="mu">See who travels and who has booked. Skip this if you want to use it alone.</div><div class="row"><label>Database URL<input value="'+esc(c.db)+'" placeholder="https://xxx-default-rtdb.firebaseio.com" onchange="wzSet(\'db\',this.value);wiz()"></label><label>Room code<input value="'+esc(c.room)+'" onchange="wzSet(\'room\',this.value);wiz()"></label></div>'+(ok?'<label class="ck"><input type="checkbox" '+(WZ.sh?'checked':'')+' onchange="WZ.sh=this.checked">Share my booked tickets with this room</label><div class="qrb">'+qrSvg(inviteUrl())+'</div><div class="mu">Friends scan this QR code to join.</div>':'')}
+ h+='<div class="seg" style="margin-top:14px">'+(WZ.s>1?'<button onclick="WZ.s--;wiz()">‹ Back</button>':'')+(WZ.s<3?'<button class="on" onclick="wizNext()">Next ›</button>':'<button onclick="wizFinish()">Skip</button><button class="on" onclick="wizFinish()">✓ Finish</button>')+'</div></div>';
+ e.innerHTML=h;e.className='on'}
+function wizNext(){if(WZ.s===1&&!(WZ.n||'').trim())return toast('Please enter your name');WZ.s++;wiz()}
+function wizFinish(){var p=P(),c=CO(),o=(WZ.o||'').trim()||'Chennai',hm=(WZ.h||'').trim()||'Thalassery';p.name=(WZ.n||'').trim()||'Me';p.company=(WZ.c||'').trim();p.routes[0]={a:o,b:hm};
+ p.pat={mode:WZ.m,off:1,home:WZ.m==='cycle'?3:1,months:[]};if(c.db&&c.room&&WZ.sh){c.on=true;hb(true)}S.onb=true;save();document.getElementById('wz').className='';setType(ymd(sun(new Date())),WZ.t);syncCo();toast('✅ All set. You can change everything in the menu.')}
+
+// ===== QR code (byte mode, error level L, versions 1-10) =====
+function qrSvg(text){
+ var T=[[7,[[1,19]]],[10,[[1,34]]],[15,[[1,55]]],[20,[[1,80]]],[26,[[1,108]]],[18,[[2,68]]],[20,[[2,78]]],[24,[[2,97]]],[30,[[2,116]]],[18,[[2,68],[2,69]]]],AP=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+ var by=unescape(encodeURIComponent(text)),n=by.length,v,ec,bl,dc,i,j;
+ for(v=0;v<10;v++){ec=T[v][0];bl=T[v][1];dc=0;bl.forEach(function(b){dc+=b[0]*b[1]});if(4+(v<9?8:16)+8*n<=dc*8)break}
+ if(v>=10)return'<div class="mu">Link too long for a QR code. Use Copy invite link.</div>';
+ var bits=[];function put(a,l){for(var q=l-1;q>=0;q--)bits.push((a>>q)&1)}
+ put(4,4);put(n,v<9?8:16);for(i=0;i<n;i++)put(by.charCodeAt(i),8);put(0,Math.min(4,dc*8-bits.length));while(bits.length%8)bits.push(0);for(var pd2=0xEC;bits.length<dc*8;pd2^=0xFD)put(pd2,8);
+ var cw=[];for(i=0;i<bits.length;i+=8){var bb=0;for(j=0;j<8;j++)bb=bb<<1|bits[i+j];cw.push(bb)}
+ var E=[],Lg=[],x=1;for(i=0;i<255;i++){E[i]=x;Lg[x]=i;x<<=1;if(x&256)x^=0x11D}
+ function mul(a,b){return a&&b?E[(Lg[a]+Lg[b])%255]:0}
+ var g=[1];for(i=0;i<ec;i++){var ng=[];for(j=0;j<=g.length;j++)ng[j]=(j<g.length?g[j]:0)^(j>0?mul(g[j-1],E[i]):0);g=ng}
+ function rs(d){var r=[];for(var a=0;a<ec;a++)r.push(0);d.forEach(function(b){var f=b^r[0];r.shift();r.push(0);if(f)for(var a=0;a<ec;a++)r[a]^=mul(g[a+1],f)});return r}
+ var blocks=[],off=0;bl.forEach(function(b){for(var k=0;k<b[0];k++){var d=cw.slice(off,off+b[1]);off+=b[1];blocks.push({d:d,e:rs(d)})}});
+ var out=[],mx=Math.max.apply(null,blocks.map(function(b){return b.d.length}));
+ for(i=0;i<mx;i++)blocks.forEach(function(b){if(i<b.d.length)out.push(b.d[i])});for(i=0;i<ec;i++)blocks.forEach(function(b){out.push(b.e[i])});
+ var S=21+4*v,M=[],F=[];for(i=0;i<S;i++){M.push(new Array(S).fill(0));F.push(new Array(S).fill(false))}
+ function sf(a,b,c){M[b][a]=c?1:0;F[b][a]=true}
+ for(i=0;i<S;i++){sf(6,i,i%2==0);sf(i,6,i%2==0)}
+ function fp(cx,cy){for(var dy=-4;dy<=4;dy++)for(var dx=-4;dx<=4;dx++){var xx=cx+dx,yy=cy+dy,d=Math.max(Math.abs(dx),Math.abs(dy));if(xx>=0&&xx<S&&yy>=0&&yy<S)sf(xx,yy,d!=2&&d!=4)}}
+ fp(3,3);fp(S-4,3);fp(3,S-4);
+ var ap=AP[v];ap.forEach(function(a,ia){ap.forEach(function(b,ib){if((ia==0&&ib==0)||(ia==0&&ib==ap.length-1)||(ia==ap.length-1&&ib==0))return;for(var dy=-2;dy<=2;dy++)for(var dx=-2;dx<=2;dx++)sf(a+dx,b+dy,Math.max(Math.abs(dx),Math.abs(dy))!=1)})});
+ function ff(mk){var d=(1<<3)|mk,r=d,a;for(a=0;a<10;a++)r=(r<<1)^((r>>9)*0x537);var b=((d<<10)|r)^0x5412,gb=function(q){return(b>>q)&1};
+  for(a=0;a<=5;a++)sf(8,a,gb(a));sf(8,7,gb(6));sf(8,8,gb(7));sf(7,8,gb(8));for(a=9;a<15;a++)sf(14-a,8,gb(a));
+  for(a=0;a<8;a++)sf(S-1-a,8,gb(a));for(a=8;a<15;a++)sf(8,S-15+a,gb(a));sf(8,S-8,1)}
+ ff(0);if(v>=6){var V=v+1,rm=V;for(i=0;i<12;i++)rm=(rm<<1)^((rm>>11)*0x1F25);var vb=(V<<12)|rm;for(i=0;i<18;i++){var cl=(vb>>i)&1,a1=S-11+i%3,b1=Math.floor(i/3);sf(a1,b1,cl);sf(b1,a1,cl)}}
+ var k=0;for(var rt=S-1;rt>=1;rt-=2){if(rt==6)rt=5;for(var vt=0;vt<S;vt++)for(j=0;j<2;j++){var xx=rt-j,up=((rt+1)&2)==0,yy=up?S-1-vt:vt;if(!F[yy][xx]&&k<out.length*8){M[yy][xx]=(out[k>>3]>>(7-(k&7)))&1;k++}}}
+ var MK=[function(a,b){return(a+b)%2==0},function(a,b){return b%2==0},function(a,b){return a%3==0},function(a,b){return(a+b)%3==0},function(a,b){return(Math.floor(a/3)+Math.floor(b/2))%2==0},function(a,b){return a*b%2+a*b%3==0},function(a,b){return(a*b%2+a*b%3)%2==0},function(a,b){return((a+b)%2+a*b%3)%2==0}];
+ function am(m){for(var y=0;y<S;y++)for(var a=0;a<S;a++)if(!F[y][a]&&MK[m](a,y))M[y][a]^=1}
+ function pen(){var p=0,a,b;for(a=0;a<S;a++){var rr=1,cc=1;for(b=1;b<S;b++){if(M[a][b]==M[a][b-1]){rr++;if(rr==5)p+=3;else if(rr>5)p++}else rr=1;if(M[b][a]==M[b-1][a]){cc++;if(cc==5)p+=3;else if(cc>5)p++}else cc=1}}
+  for(a=0;a<S-1;a++)for(b=0;b<S-1;b++){var c=M[a][b];if(c==M[a][b+1]&&c==M[a+1][b]&&c==M[a+1][b+1])p+=3}
+  var dk=0;for(a=0;a<S;a++)for(b=0;b<S;b++)dk+=M[a][b];return p+Math.floor(Math.abs(dk*20-S*S*10)/(S*S))*10}
+ var best=0,bp=1e9;for(var m=0;m<8;m++){am(m);ff(m);var pp=pen();am(m);if(pp<bp){bp=pp;best=m}}
+ am(best);ff(best);
+ var q=4,sz=S+2*q,dpath='';for(var y=0;y<S;y++)for(var a=0;a<S;a++)if(M[y][a])dpath+='M'+(a+q)+' '+(y+q)+'h1v1h-1z';
+ return'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+sz+' '+sz+'" shape-rendering="crispEdges" style="width:100%;max-width:220px;background:#fff;border-radius:8px"><path d="'+dpath+'" fill="#000"/></svg>'}
+// ===== Friends, admin, sharing level =====
+var FRL=false,QRO=false;
+var RULES=JSON.stringify({rules:{".read":false,".write":false,rooms:{"$room":{trips:{".read":true,"$date":{"$uid":{".write":true,".validate":"newData.hasChildren(['n','to','t'])",n:V40,c:V40,to:V40,tr:V40,t:{".validate":"newData.isNumber()"},bk:{".validate":"newData.isBoolean()"},"$other":{".validate":false}}}},feed:{".read":true,"$id":{".write":"!data.exists() && newData.exists()",".validate":"newData.hasChildren(['u','n','d','a','t'])",u:{".validate":"newData.isString() && newData.val().length <= 80"},n:V40,d:{".validate":"newData.isString() && newData.val().length <= 12"},a:{".validate":"newData.isString() && newData.val().length <= 10"},t:{".validate":"newData.isNumber()"},"$other":{".validate":false}}},members:{".read":true,"$m":{".write":true,".validate":"newData.hasChildren(['n','s'])",n:V40,c:V40,s:{".validate":"newData.isNumber()"},u:{".validate":"newData.isNumber()"},a:{".validate":"newData.isBoolean()"},"$other":{".validate":false}}}}}}},null,1);
+function inviteUrl(){var c=CO();return location.origin+location.pathname+'?r='+encodeURIComponent(c.room)+'&d='+encodeURIComponent(c.db)}
+function isAdmin(){var f=FR[me()];return !!(f&&f.a)}
+function hb(u){var c=CO();if(!c.on||!c.db||!c.room)return;var f=FR[me()],ids=Object.keys(FR),m=me(),o={n:P().name,c:c.level==='basic'?'':(P().company||''),s:Date.now()};if(u)o.u=Date.now();
+ if((f&&f.a)||(FRL&&!ids.some(function(i){return FR[i].a})&&ids.every(function(i){return i===m})))o.a=true;
+ fx(base()+'members/'+m+'.json',{method:'PATCH',body:JSON.stringify(o)}).catch(function(e){csSet(false,e.message)})}
+function setLevel(v){var c=CO();c.level=v;save();Object.keys(P().trips).forEach(pub);hb(true);drawer()}
+function friends(){var c=CO();if(!c.db||!c.room)return'<div class="mu">Add the database URL and room code above to see your friends.</div>';var ids=Object.keys(FR).sort(function(a,b){return(FR[b].s||0)-(FR[a].s||0)}),m=me(),ad=isAdmin();
+ if(!ids.length)return'<div class="mu">No friends have joined yet. Send them your invite link or QR code. They appear here once they turn on “Share my booked tickets”.</div>';
+ return ids.map(function(i){var f=FR[i],on=Date.now()-(f.s||0)<70000;return'<div class="tr" style="display:flex;gap:10px;align-items:center"><span class="ico-badge ic-blue" style="font-weight:800">'+esc(ini(f.n))+'</span><div style="flex:1;min-width:0"><b>'+esc(f.n)+(i===m?' (you)':'')+(f.a?' 👑':'')+'</b>'+(f.c?' <span class="mu">· '+esc(f.c)+'</span>':'')+'<div class="mu">'+(on?'<span style="color:#16a34a;font-weight:700">● Online now</span>':'Last seen '+esc(ago(f.s||0)))+(f.u?' · updated '+esc(ago(f.u)):'')+'</div></div>'+(ad&&i!==m?'<button class="x" onclick="rmFriend(\''+i+'\')">Remove</button>':'')+'</div>'}).join('')}
+function rmFriend(id){var f=FR[id];if(!f||!confirm('Remove '+f.n+' from the room and delete their shared bookings?'))return;
+ fetch(base()+'members/'+id+'.json',{method:'DELETE'}).catch(function(){});Object.keys(ALL).forEach(function(k){if(ALL[k]&&ALL[k][id])fetch(cu(k)+'/'+id+'.json',{method:'DELETE'}).catch(function(){})});setTimeout(syncCo,600);toast('Removed '+f.n)}
+function newRoom(){if(!confirm('Create a new room code? Everyone must open your new invite link to stay connected. Anyone who only has the old link will no longer see your bookings.'))return;
+ var c=CO();c.room=Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,8);save();ALL={};FR={};NF=[];lastH='';FRL=false;hb(true);Object.keys(P().trips).forEach(pub);render();drawer();toast('New room created. Share the new invite link or QR code.')}
+function nudge(k){var d=pd(k),o=ALL[k]||{},m=me(),n=Object.keys(o).filter(function(i){return i!==m&&!o[i].bk}).map(function(i){return o[i].n});if(!n.length)return;
+ window.open('https://wa.me/?text='+encodeURIComponent('Hey '+n.join(', ')+', have you booked your ticket for '+fmt(d)+' yet?'+(trip(d).booked?' I have ✓':'')),'_blank')}
+function cabMsg(k){var d=pd(k);window.open('https://wa.me/?text='+encodeURIComponent('We are on the same train on '+fmt(d)+' ('+(trip(d).train||'')+'). Want to share a cab from the station?'),'_blank')}
+function loadCo(){var el=document.getElementById('co');if(!el||!sel)return;var c=CO();
+ if(!c.db||!c.room){el.textContent='👥 Add your colleague room in the ☰ menu to see who is travelling.';return}
+ if(CS.ok===false){el.innerHTML='<span class="warn">⚠ Sharing is not working: '+esc(CS.msg)+'</span>';return}
+ var k=sel,d=pd(k),o=ALL[k]||{},m=me(),dest=destOf(d),ids=Object.keys(o),b=ids.filter(function(i){return o[i].bk}).length,mine=(trip(d).train||'').trim().toLowerCase();
+ ids.sort(function(x,y){return(o[y].bk?1:0)-(o[x].bk?1:0)});
+ var h=ids.length?'👥 <b>'+b+' of '+ids.length+' travelling on '+esc(fmt(d))+' '+(b===1?'has':'have')+' booked</b>'+ids.map(function(i){var r=o[i];return'<div>'+(r.bk?'✓':'⏳')+' '+(i===m?'You':esc(r.n))+(r.c&&i!==m?' ('+esc(r.c)+')':'')+' → '+esc(r.to)+((r.to||'').toLowerCase()===dest.toLowerCase()?' <span class="mu">· same place</span>':'')+(r.tr?' · '+esc(r.tr):'')+(r.bk?'':' · not booked yet')+'</div>'}).join(''):'👥 Nobody has shared a trip for '+esc(fmt(d))+' yet.'+(c.on?'':' Turn on sharing in the ☰ menu to share yours.');
+ var np=ids.filter(function(i){return i!==m&&!o[i].bk});
+ if(np.length)h+='<button class="btn sm" onclick="nudge(\''+k+'\')">💬 Nudge '+np.length+' friend'+(np.length>1?'s':'')+' who haven’t booked</button>';
+ var st=mine?ids.filter(function(i){return i!==m&&(o[i].tr||'').trim().toLowerCase()===mine}).map(function(i){return o[i].n}):[];
+ if(st.length)h+='<div style="margin-top:8px">🚖 Same train as <b>'+esc(st.join(', '))+'</b>. Share a cab from the station?</div><button class="btn sm" onclick="cabMsg(\''+k+'\')">💬 Ask to share a cab</button>';
+ el.innerHTML=h}
+function coUI(){var c=CO(),ok=c.db&&c.room,ad=isAdmin();
+ return'<h3>Colleagues</h3><div class="mu">See who is travelling and who has booked on each date. Your trips are shared only if you turn this on.</div><div class="row"><label>Database URL<input id="cdb" value="'+esc(c.db)+'" placeholder="https://xxx-default-rtdb.firebaseio.com" onchange="coSave(CO().on)"></label><label>Room code<input id="crm" value="'+esc(c.room)+'" onchange="coSave(CO().on)"></label></div><label class="ck"><input type="checkbox" '+(c.on?'checked':'')+' onchange="coSave(this.checked)">Share my booked tickets</label><div class="row"><label>What friends see<select onchange="setLevel(this.value)"><option value="full"'+(c.level!=='basic'?' selected':'')+'>Full: name, company, place, train</option><option value="basic"'+(c.level==='basic'?' selected':'')+'>Basic: name, place and booked status</option></select></label></div><div id="cs" style="margin-top:10px">'+csHtml()+'</div><h3>Friends in this room</h3><div id="fl">'+friends()+'</div><button class="btn p" onclick="coInvite()">🔗 Copy invite link</button>'+(ok?'<button class="btn" onclick="QRO=!QRO;drawer()">📱 '+(QRO?'Hide':'Show')+' QR code</button>'+(QRO?'<div class="qrb">'+qrSvg(inviteUrl())+'</div><div class="mu">Friends scan this with their phone camera.</div>':''):'')+(ad?'<h3>Room admin 👑</h3><div class="mu">You created this room. Use Remove next to a friend to delete their entry. To lock out anyone who only has the old link, create a new room code.</div><button class="btn" onclick="newRoom()">🔑 Create new room code</button>':'')+'<button class="btn" onclick="coTest()">🩺 Test connection</button><div id="ct" class="mu" style="margin-top:6px"></div><button class="btn" onclick="copyRules()">📋 Copy Firebase rules</button><div class="mu" style="margin-top:6px">If a test says “Permission denied”: Firebase › Realtime Database › Rules, select all, paste the copied rules, tap Publish. Rules changed in this version, so publish them again.</div>'}
+
+applyDisplay();ofl();new MutationObserver(function(ms){if(!S.lang||S.lang==='en')return;ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===3){if(n.__o===undefined)n.__o=n.nodeValue;var t=trTxt(n.__o);if(t!==n.nodeValue)n.nodeValue=t}else if(n.nodeType===1)trAll(n)})})}).observe(document.body,{childList:true,subtree:true});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+render();wizOrPopup();syncCo();setInterval(syncCo,5000);hb();setInterval(hb,30000);
 </script>
 </body>
 </html>

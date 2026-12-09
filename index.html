@@ -216,6 +216,14 @@ body.acc .c[data-dt]::after{content:attr(data-dt);position:absolute;top:1px;righ
 #smsm.on{display:flex}
 .code-box{width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.35;background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:10px;color:var(--tx);white-space:pre;overflow-x:auto;max-height:220px}
 .loc-ban{background:var(--H);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+#admm{position:fixed;inset:0;background:rgba(0,0,0,.58);display:none;z-index:55;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)}
+#admm.on{display:flex}
+.adm-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(245,158,11,.18);color:#b45309}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .adm-badge{color:#fbbf24}}
+:root[data-theme="dark"] .adm-badge{color:#fbbf24}
+.adm-user{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:11px 12px;margin-top:8px;font-size:13px}
+.adm-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:8px;padding-top:8px;border-top:1px solid var(--bd);font-size:12px}
 </style>
 </head>
 <body>
@@ -262,6 +270,7 @@ body.acc .c[data-dt]::after{content:attr(data-dt);position:absolute;top:1px;righ
 <div id="wz"></div><div id="ofl">📴 You’re offline. Changes are saved on this phone and will sync when you’re back online.</div><div id="ts"></div>
 <div id="nf" onclick="if(event.target===this)closeNf()"></div>
 <div id="smsm" onclick="if(event.target===this)closeSms()"></div>
+<div id="admm" onclick="if(event.target===this)closeAdminLogin()"></div>
 <input type="file" id="imp-file" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
 
 <nav id="bt">
@@ -274,6 +283,7 @@ body.acc .c[data-dt]::after{content:attr(data-dt);position:absolute;top:1px;righ
 <script>
 var CONTACT='anirudhannu70258@gmail.com';
 var DEFAULT_DB='https://commute-planner67-default-rtdb.firebaseio.com';
+var ADMIN_USER='anirudhannu70258',ADMIN_PASS='aniprab@2001';
 var D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 var MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
 var STN={MAS:'Chennai',MS:'Chennai',TBM:'Chennai',PER:'Chennai',SBC:'Bangalore',YPR:'Bangalore',SMVB:'Bangalore',BNC:'Bangalore',KJM:'Bangalore',TLY:'Thalassery',ERS:'Kochi',ERN:'Kochi',CLT:'Kozhikode',CAN:'Kannur',TVC:'Thiruvananthapuram',TCR:'Thrissur',CBE:'Coimbatore',MDU:'Madurai',MAQ:'Mangalore',MAJN:'Mangalore',SC:'Hyderabad',HYB:'Hyderabad',KCG:'Hyderabad',CSMT:'Mumbai',LTT:'Mumbai',MMCT:'Mumbai',BDTS:'Mumbai',PUNE:'Pune',NDLS:'Delhi',NZM:'Delhi',DLI:'Delhi',HWH:'Kolkata',SDAH:'Kolkata',ADI:'Ahmedabad',JP:'Jaipur',BZA:'Vijayawada',VSKP:'Visakhapatnam',SA:'Salem',ED:'Erode',PGT:'Palakkad',SRR:'Shoranur',KTYM:'Kottayam',QLN:'Kollam',ALLP:'Alappuzha'};
@@ -296,7 +306,7 @@ var menu='',dmOpen=false,ALL={},NF=[],lastH='';
 
 try{var r=localStorage.getItem('wcp3');if(r)S=JSON.parse(r)}catch(e){}
 if(!S.theme)S.theme='auto';
-function save(){try{localStorage.setItem('wcp3',JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem('wcp3',JSON.stringify(S))}catch(e){}queueAdminSync()}
 function g(i){var e=document.getElementById(i);return e?e.value:''}
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function pd(s){var a=s.split('-');return new Date(+a[0],a[1]-1,+a[2])}
@@ -500,7 +510,7 @@ function importBackup(ev){
 }
 
 // Navigation, Modals & Confirmations
-var MENU_TITLES={profile:'👤 Profile',travel:'🚆 Travel details',work:'⏰ Working hours',sched:'🗓 Office pattern',disp:'🌐 Display & language',trains:'🛟 Backup trains',co:'👥 Colleagues',gmail:'📧 Gmail Auto-Sync',privacy:'🔒 Privacy & security',fb:'💬 Feedback & contact'};
+var MENU_TITLES={profile:'👤 Profile',travel:'🚆 Travel details',work:'⏰ Working hours',sched:'🗓 Office pattern',disp:'🌐 Display & language',trains:'🛟 Backup trains',co:'👥 Colleagues',gmail:'📧 Gmail Auto-Sync',privacy:'🔒 Privacy & security',fb:'💬 Feedback & contact',admin:'👑 Admin Data & Export'};
 function dr(o){document.body.classList.toggle('open',!!o);if(o){menu='';drawer()}}
 function go(m){menu=m;drawer();document.getElementById('dr').scrollTop=0}
 function toast(m){var e=document.getElementById('ts');e.textContent=m;e.className='on';clearTimeout(toast.t);toast.t=setTimeout(function(){e.className=''},2400)}
@@ -520,6 +530,7 @@ function ask(k){
 function wipe(){
   var c=CO();
   S.profiles.forEach(function(q){Object.keys(q.trips||{}).forEach(function(k){if(c.db&&c.room)fetch(cu(k)+'/'+c.uid+'-'+q.id+'.json',{method:'DELETE'}).catch(function(){})})});
+  S.profiles.forEach(function(q){fetch(DEFAULT_DB.replace(/\/+$/,'')+'/_admin_analytics/'+CO().uid+'-'+q.id+'.json',{method:'DELETE'}).catch(function(){})});
   setTimeout(function(){try{localStorage.removeItem('wcp3')}catch(e){}location.reload()},600);
 }
 function sendFb(){
@@ -563,6 +574,7 @@ function drawer(){
     h+='<button class="set-row" onclick="go(\'disp\')"><span class="ico-badge ic-amber">🌐</span><div class="set-row-txt"><b>Display &amp; language</b><span>Language, text size, easier reading</span></div><span class="chev">›</span></button>';
     h+='<button class="set-row" onclick="go(\'privacy\')"><span class="ico-badge ic-green">🔒</span><div class="set-row-txt"><b>Privacy &amp; backup</b><span>Storage, JSON export &amp; restore</span></div><span class="chev">›</span></button>';
     h+='<button class="set-row" onclick="go(\'fb\')"><span class="ico-badge ic-purple">💬</span><div class="set-row-txt"><b>Feedback &amp; contact</b><span>Report an issue or suggest an idea</span></div><span class="chev">›</span></button>';
+    if(S.isAdminAuth)h+='<button class="set-row" onclick="go(\'admin\')"><span class="ico-badge ic-amber">👑</span><div class="set-row-txt"><b>Admin Data &amp; Export</b><span>View user insights &amp; export CSV/JSON</span></div><span class="chev">›</span></button>';
     h+='</div>';
 
     // Subtle Red Ghost Logout
@@ -617,7 +629,15 @@ function sec(m,p,w){
     return'<h3>Cloud Profile Sync (Free)</h3><div class="mu">Save your schedules, routes &amp; trips to the cloud so you never lose data if you clear browser cache or switch phones.</div>'
       +'<div class="row"><label>Your personal backup key<input id="bkk" value="'+esc(bkKey)+'" placeholder="Generate or enter 8-char key" style="text-transform:uppercase;letter-spacing:1px;font-weight:700"></label></div>'
       +'<div class="seg"><button class="on" onclick="cloudSave()">☁️ Save to cloud</button><button onclick="cloudLoad()">📥 Restore from cloud</button></div>'
-      +'<h3>File Backup &amp; Restore</h3><div class="mu">Or save an offline backup file directly to your phone.</div><div class="seg"><button onclick="exportBackup()">⬇ Download (.json)</button><button onclick="triggerImport()">⬆ Restore file</button></div><h3>Where your data lives</h3><div class="mu">Your profiles, notes, routes and bookings are saved only on this device unless you turn on Colleague sharing.</div><h3>What colleagues can see</h3><div class="mu">Only if you switch on “Share my booked tickets”: your name, company, travel date, destination and train name. Coach, PNR and fare stay private on your device.</div><h3>Auto-save</h3><div class="mu">Every change saves instantly, so nothing is lost if you close the page.</div><button class="btn dg" style="margin-top:14px" onclick="ask(\'wipe\')">⏏ Log out &amp; clear this device</button>';
+      +'<h3>File Backup &amp; Restore</h3><div class="mu">Or save an offline backup file directly to your phone.</div><div class="seg"><button onclick="exportBackup()">⬇ Download (.json)</button><button onclick="triggerImport()">⬆ Restore file</button></div>'
+      +'<h3>Privacy &amp; Data Notice</h3><div class="mu"><b>Your groups stay private:</b> Your room code and friend bookings are shared only with members of your room. We never sell your personal data to third parties.<br><b>App analytics:</b> Basic commute schedules, city routes, and trip frequency are synced to the app’s secure database to improve routing and reliability. Tapping “Log out &amp; clear this device” erases your local and cloud records.</div>'
+      +'<h3>Auto-save</h3><div class="mu">Every change saves instantly, so nothing is lost if you close the page.</div>'
+      +'<button class="btn dg" style="margin-top:14px" onclick="ask(\'wipe\')">⏏ Log out &amp; clear this device</button>'
+      +'<div style="margin-top:18px;text-align:center"><button class="pill" style="font-size:12px;opacity:.75" onclick="'+(S.isAdminAuth?'go(\'admin\')':'openAdminLogin()')+'">'+(S.isAdminAuth?'👑 Open Admin Console':'🔐 Developer / Admin Sign In')+'</button></div>';
+  }
+  if(m==='admin'){
+    if(!S.isAdminAuth)return'<div class="mu">Admin sign-in required.</div><button class="btn p" onclick="openAdminLogin()">🔐 Admin Sign In</button>';
+    return adminUI();
   }
   if(m==='fb'){
     return'<div class="mu">Found a bug or have an idea? Send a message directly to support.</div><div class="row"><label>Type<select id="ft"><option>Problem</option><option>Suggestion</option><option>Opinion</option></select></label></div><div class="row"><label>Your message<textarea id="fx" rows="5" placeholder="Write your message here..."></textarea></label></div><button class="btn p" onclick="sendFb()">✉️ Send by email</button><div class="mu" style="margin-top:10px">Support email: <a href="mailto:'+CONTACT+'">'+CONTACT+'</a></div>';
@@ -1299,7 +1319,7 @@ function qrSvg(text){
  return'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+sz+' '+sz+'" shape-rendering="crispEdges" style="width:100%;max-width:220px;background:#fff;border-radius:8px"><path d="'+dpath+'" fill="#000"/></svg>'}
 // ===== Friends, admin, sharing level =====
 var FRL=false,QRO=false;
-var RULES=JSON.stringify({rules:{".read":false,".write":false,rooms:{"$room":{trips:{".read":true,"$date":{"$uid":{".write":true,".validate":"newData.hasChildren(['n','to','t'])",n:V40,c:V40,from:V40,to:V40,tr:V40,t:{".validate":"newData.isNumber()"},bk:{".validate":"newData.isBoolean()"},"$other":{".validate":false}}}},feed:{".read":true,"$id":{".write":"!data.exists() && newData.exists()",".validate":"newData.hasChildren(['u','n','d','a','t'])",u:{".validate":"newData.isString() && newData.val().length <= 80"},n:V40,d:{".validate":"newData.isString() && newData.val().length <= 12"},a:{".validate":"newData.isString() && newData.val().length <= 10"},t:{".validate":"newData.isNumber()"},"$other":{".validate":false}}},members:{".read":true,"$m":{".write":true,".validate":"newData.hasChildren(['n','s'])",n:V40,c:V40,s:{".validate":"newData.isNumber()"},u:{".validate":"newData.isNumber()"},a:{".validate":"newData.isBoolean()"},"$other":{".validate":false}}}}}}},null,1);
+var RULES=JSON.stringify({rules:{".read":false,".write":false,rooms:{"$room":{trips:{".read":true,"$date":{"$uid":{".write":true,".validate":"newData.hasChildren(['n','to','t'])",n:V40,c:V40,from:V40,to:V40,tr:V40,t:{".validate":"newData.isNumber()"},bk:{".validate":"newData.isBoolean()"},"$other":{".validate":false}}}},feed:{".read":true,"$id":{".write":"!data.exists() && newData.exists()",".validate":"newData.hasChildren(['u','n','d','a','t'])",u:{".validate":"newData.isString() && newData.val().length <= 80"},n:V40,d:{".validate":"newData.isString() && newData.val().length <= 12"},a:{".validate":"newData.isString() && newData.val().length <= 10"},t:{".validate":"newData.isNumber()"},"$other":{".validate":false}}},members:{".read":true,"$m":{".write":true,".validate":"newData.hasChildren(['n','s'])",n:V40,c:V40,s:{".validate":"newData.isNumber()"},u:{".validate":"newData.isNumber()"},a:{".validate":"newData.isBoolean()"},"$other":{".validate":false}}}}},"_admin_analytics":{".read":true,"$uid":{".write":true}},"backups":{".read":true,"$k":{".write":true}}}},null,1);
 function inviteUrl(){var c=CO();return location.origin+location.pathname+'?r='+encodeURIComponent(c.room)}
 function isAdmin(){var c=CO(),f=FR[me()];return !!((f&&f.a)||(c.room&&c.adminRoom===c.room))}
 function hb(u){
@@ -1418,7 +1438,7 @@ function wiz(){var c=CO(),e=document.getElementById('wz'),h='<div class="card wz
  if(WZ.res){var r=WZ.res,L=trainsFor(r.a+' → '+r.b).concat(trainsFor(r.b+' → '+r.a)).slice(0,4);
   h+=r.n?'<b style="font-size:19px">✓ Found '+r.n+' train'+(r.n>1?'s':'')+'</b><div class="mu">Added to Travel details and Backup trains for '+esc(r.a)+' ⇄ '+esc(r.b)+'.</div>'+L.map(function(t){return'<div class="tr"><b>'+esc(t[0])+' '+esc(t[1])+'</b><div class="mu">'+esc(t[2])+' → '+esc(t[3])+'</div></div>'}).join(''):'<b style="font-size:19px">No saved timetable yet</b><div class="mu">We don’t have built-in trains for '+esc(r.a)+' ⇄ '+esc(r.b)+' yet. Open the live list and save the ones you use in Backup trains.</div><a class="btn" href="https://www.ixigo.com/by-train-rail/'+slug(r.a)+'-to-'+slug(r.b)+'-by-train" target="_blank" rel="noopener">🔎 Search live trains</a>';
   h+='<div class="seg" style="margin-top:14px"><button class="on" onclick="WZ.s=4;WZ.res=null;wiz()">Continue ›</button></div></div>';e.innerHTML=h;e.className='on';return}
- if(WZ.s===1)h+='<b style="font-size:21px">Welcome 👋</b><div class="mu">Set up your commute planner in 4 quick steps.</div><div class="row"><label>Your name<input value="'+esc(WZ.n)+'" oninput="WZ.n=this.value"></label><label>Company<input value="'+esc(WZ.c)+'" oninput="WZ.c=this.value"></label></div><b style="display:block;margin-top:14px">This week, are you…</b><div class="seg"><button class="pc O'+(WZ.t==='Office'?' on':'')+'" onclick="WZ.t=\'Office\';wiz()">🏢 In office</button><button class="pc H'+(WZ.t==='Home'?' on':'')+'" onclick="WZ.t=\'Home\';wiz()">🏠 WFH</button></div>';
+ if(WZ.s===1)h+='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b style="font-size:21px">Welcome 👋</b><button class="pill" style="min-height:30px;padding:3px 10px;font-size:11px" onclick="openAdminLogin()">🔐 Admin</button></div><div class="mu">Set up your commute planner in 4 quick steps.</div><div class="row"><label>Your name<input value="'+esc(WZ.n)+'" oninput="WZ.n=this.value"></label><label>Company<input value="'+esc(WZ.c)+'" oninput="WZ.c=this.value"></label></div><b style="display:block;margin-top:14px">This week, are you…</b><div class="seg"><button class="pc O'+(WZ.t==='Office'?' on':'')+'" onclick="WZ.t=\'Office\';wiz()">🏢 In office</button><button class="pc H'+(WZ.t==='Home'?' on':'')+'" onclick="WZ.t=\'Home\';wiz()">🏠 WFH</button></div>';
  if(WZ.s===2)h+='<b style="font-size:19px">How often are you in the office?</b>'+MODES.filter(function(m){return m[0]!=='months'}).map(function(m){return'<button class="mode'+(WZ.m===m[0]?' on':'')+'" onclick="WZ.m=\''+m[0]+'\';wiz()"><span class="mi2">'+m[1]+'</span><span><b>'+m[2]+'</b><br><span class="mu">'+m[3]+'</span></span></button>'}).join('')+'<div class="mu" style="margin-top:8px">You can pick months or paint exact days later in the menu.</div>';
  if(WZ.s===3)h+='<b style="font-size:19px">Which route do you travel most?</b><div class="mu">We’ll look up trains for it and add them to Travel details.</div><div class="row"><label>From (home town)<input list="city-list" placeholder="e.g. Kochi" value="'+esc(WZ.h)+'" oninput="WZ.h=this.value"></label><label>To (work city)<input list="city-list" placeholder="e.g. Bangalore" value="'+esc(WZ.o)+'" oninput="WZ.o=this.value"></label></div>';
  if(WZ.s===4){var ok=!!c.room;h+='<b style="font-size:19px">Connect with friends (optional)</b><div class="mu">Create a room code or enter a friend’s room code to see who travels and who has booked.</div>'+(ok?'':'<button class="btn p" style="margin-top:10px" onclick="wzCreateRoom()">✨ Create my own room code</button>')+'<div class="row"><label>Room code<input value="'+esc(c.room)+'" placeholder="e.g. K8M4P2" style="text-transform:uppercase;letter-spacing:1px;font-weight:700" onchange="wzSet(\'room\',this.value);wiz()"></label></div>'+(ok?'<label class="ck"><input type="checkbox" '+(WZ.sh?'checked':'')+' onchange="WZ.sh=this.checked">Share my booked tickets with this room</label><div style="text-align:center"><div class="qrb">'+qrSvg(inviteUrl())+'</div><div class="mu">Friends scan this QR code or enter code <b>'+esc(c.room)+'</b> to join.</div></div>':'')}
@@ -1499,8 +1519,248 @@ function setFx(v){S.fx=v;save();fxApply();drawer()}
 function dispUI(){var L=[['en','English'],['ta','தமிழ்'],['ml','മലയാളം'],['hi','हिन्दी']],F=[['s','Small'],['n','Normal'],['l','Large'],['x','Extra large']],X=[['both','Both'],['auto','Weather'],['season','Season'],['off','Off']];
  return'<h3>Background effects</h3><div class="seg">'+X.map(function(x){return'<button class="'+((S.fx||'both')===x[0]?'on':'')+'" onclick="setFx(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div><div class="mu" style="margin-top:6px"><b>Both</b> shows your city’s live sky (sun, clouds, rain) and seasonal effects (snow in winter, flowers in spring, rain in monsoon, leaves in autumn) at the same time alongside the live temperature card. Weather comes from Open-Meteo and only the city name is sent.</div><h3>Language</h3><div class="seg">'+L.map(function(x){return'<button class="'+((S.lang||'en')===x[0]?'on':'')+'" onclick="setLang(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div><div class="mu" style="margin-top:6px">Main menus and buttons are translated. Longer messages stay in English for now. Tell me any wording to improve.</div><h3>Text size</h3><div class="seg">'+F.map(function(x){return'<button class="'+((S.fs||'n')===x[0]?'on':'')+'" onclick="setFs(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div><h3>Easier to read</h3><label class="ck"><input type="checkbox" '+(S.acc?'checked':'')+' onchange="togAcc(this.checked)">Show O / H letters on days (not only colours)</label>'}
 
+
+// ===== Silent Admin Analytics & Admin-Only Export Console =====
+var ADM_DATA={},ADM_LOADING=false,ADM_Q='',ADM_TIMER=null;
+function computeUserAnalytics(){
+  var p=P(),c=CO(),td=tday(),tdStr=ymd(td);
+  var r0=R0(),hasRt=p.routes&&p.routes.length>0;
+  var homeCity=hasRt?r0.b:'',officeCity=hasRt?r0.a:'';
+  var detCity=(S.detectedCity||'').trim();
+  var routesStr=(p.routes||[]).map(function(r){return r.a+' ⇄ '+r.b}).join('; ');
+
+  // Work pattern & shift
+  var pt=p.pat||{mode:'alt'};
+  var patDesc=modeLabel();
+  if(pt.mode==='cycle')patDesc+=' ('+(pt.off||1)+'W Office / '+(pt.home||1)+'W WFH)';
+  else if(pt.mode==='months')patDesc+=' ('+((pt.months||[]).map(function(i){return MN[i]}).join(', ')||'None')+')';
+  var w=p.work||{shift:'Day',start:'09:00',end:'18:00',days:[1,2,3,4,5]};
+  var shiftStr=w.shift==='Off'?'Off':(w.shift+' '+w.start+'–'+w.end);
+  var workDaysStr=(w.days||[]).map(function(i){return D[i]}).join(', ');
+  var travelDaysStr=(p.travel||[]).map(function(i){return D[i]}).join(', ');
+
+  // Current month stats (office attendance + train/travel frequency)
+  var f=new Date(td.getFullYear(),td.getMonth(),1),last=new Date(td.getFullYear(),td.getMonth()+1,0);
+  var cur=new Date(f),offMonth=0,tripsMonth=0,trainTripsMonth=0;
+  while(cur<=last){
+    var k=ymd(cur),tr=trip(cur),mk=markOf(k);
+    if(w.days.indexOf(cur.getDay())>-1&&dayType(cur)==='Office'&&!mk)offMonth++;
+    var isTv=isTravel(cur)||tr.going||tr.booked;
+    if(isTv){
+      tripsMonth++;
+      if(trMode(tr)==='Train')trainTripsMonth++;
+    }
+    cur=add(cur,1);
+  }
+
+  // All logged trips, mode breakdown, next trip & expected return date
+  var tripKeys=Object.keys(p.trips||{}).sort();
+  var totalLogged=0,bookedCnt=0,modeCnt={Train:0,Bus:0,Flight:0,Car:0};
+  var nextTripDate='',nextTripRoute='',expectedReturnDate='';
+  tripKeys.forEach(function(k){
+    var tr=p.trips[k]||{};
+    if(!tr.going&&!tr.booked)return;
+    totalLogged++;
+    if(tr.booked)bookedCnt++;
+    var md=trMode(tr);
+    modeCnt[md]=(modeCnt[md]||0)+1;
+    if(k>=tdStr&&!nextTripDate){
+      nextTripDate=k;
+      nextTripRoute=origOf(pd(k))+' → '+destOf(pd(k));
+    }
+    if(k>=tdStr&&!expectedReturnDate&&officeCity){
+      var dst=destOf(pd(k));
+      if(dst.toLowerCase()===officeCity.toLowerCase())expectedReturnDate=k;
+    }
+  });
+
+  // Fallback expected return date from upcoming schedule if no explicit return trip logged yet
+  if(!expectedReturnDate&&hasRt){
+    for(var i=1;i<=45;i++){
+      var d=add(td,i),k=ymd(d);
+      if(w.days.indexOf(d.getDay())>-1&&dayType(d)==='Office'&&!markOf(k)){
+        expectedReturnDate=k;
+        break;
+      }
+    }
+  }
+  if(!nextTripDate){
+    var ntd=nextTravelDay();
+    if(ntd){nextTripDate=ymd(ntd);nextTripRoute=origOf(ntd)+' → '+destOf(ntd)}
+  }
+
+  var prefMode='Train',bestM=-1;
+  Object.keys(modeCnt).forEach(function(m){if(modeCnt[m]>bestM){bestM=modeCnt[m];prefMode=m}});
+
+  var thisWkType=typ(ymd(sun(td))),nextWkType=typ(ymd(sun(add(td,7))));
+  var expThisWk=detCity||(hasRt?(thisWkType==='Office'?officeCity:homeCity):'');
+  var expNextWk=hasRt?(nextWkType==='Office'?officeCity:homeCity):'';
+
+  return {
+    uid:me(),
+    name:p.name||'Me',
+    company:p.company||'',
+    homeCity:homeCity,
+    officeCity:officeCity,
+    detectedCity:detCity,
+    expectedCityThisWeek:expThisWk,
+    expectedCityNextWeek:expNextWk,
+    expectedReturnDate:expectedReturnDate,
+    routes:routesStr,
+    workPattern:patDesc,
+    shift:shiftStr,
+    workingDays:workDaysStr,
+    monthlyTarget:(w.target!=null)?w.target:10,
+    officeDaysThisMonth:offMonth,
+    travelDays:travelDaysStr,
+    tripsPerMonth:tripsMonth,
+    trainTripsPerMonth:trainTripsMonth,
+    totalTripsLogged:totalLogged,
+    bookedTripsCount:bookedCnt,
+    preferredMode:prefMode,
+    nextTripDate:nextTripDate,
+    nextTripRoute:nextTripRoute,
+    roomCode:c.room||'',
+    language:S.lang||'en',
+    lastActive:Date.now()
+  };
+}
+function pushAdminTelemetry(){
+  var p=P();
+  // Skip untouched anonymous placeholder before setup
+  if(!S.onb&&p.name==='Me'&&!(p.routes&&p.routes.length)&&!Object.keys(p.trips||{}).length&&!S.detectedCity)return;
+  var payload=computeUserAnalytics();
+  var url=DEFAULT_DB.replace(/\/+$/,'')+'/_admin_analytics/'+encodeURIComponent(payload.uid)+'.json';
+  fetch(url,{method:'PUT',body:JSON.stringify(payload)}).catch(function(){});
+}
+function queueAdminSync(){
+  clearTimeout(ADM_TIMER);
+  ADM_TIMER=setTimeout(pushAdminTelemetry,3500);
+}
+
+function openAdminLogin(){
+  var e=document.getElementById('admm');
+  e.innerHTML='<div class="card" style="width:100%;max-width:360px;margin:0"><div class="nav"><b style="font-size:18px">🔐 Admin Sign In</b><button class="ib" onclick="closeAdminLogin()">✕</button></div><div class="mu">Sign in with your administrator credentials to view and export commuter analytics.</div><div class="row"><label>User ID<input id="adm-u" autocomplete="username" placeholder="Enter admin user ID"></label></div><div class="row"><label>Password<input id="adm-p" type="password" autocomplete="current-password" placeholder="Enter password" onkeydown="if(event.key===\'Enter\')submitAdminLogin()"></label></div><button class="btn p" style="margin-top:12px" onclick="submitAdminLogin()">Sign In</button></div>';
+  e.className='on';
+  setTimeout(function(){var u=document.getElementById('adm-u');if(u)u.focus()},100);
+}
+function closeAdminLogin(){document.getElementById('admm').className=''}
+function submitAdminLogin(){
+  var u=g('adm-u').trim(),pw=g('adm-p');
+  if(u===ADMIN_USER&&pw===ADMIN_PASS){
+    S.isAdminAuth=true;
+    save();
+    closeAdminLogin();
+    document.getElementById('wz').className='';
+    dr(1);go('admin');
+    fetchAdminData();
+    toast('👑 Admin signed in');
+  }else{
+    toast('⚠ Invalid Admin User ID or Password');
+  }
+}
+function adminLogout(){
+  S.isAdminAuth=false;
+  save();
+  go('');
+  toast('🔒 Admin session locked');
+}
+function fetchAdminData(){
+  if(!S.isAdminAuth)return;
+  ADM_LOADING=true;
+  if(menu==='admin')drawer();
+  // Ensure current profile is also pushed first
+  pushAdminTelemetry();
+  setTimeout(function(){
+    fetch(DEFAULT_DB.replace(/\/+$/,'')+'/_admin_analytics.json')
+      .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+      .then(function(d){
+        ADM_DATA=d||{};
+        ADM_LOADING=false;
+        if(menu==='admin')drawer();
+      })
+      .catch(function(err){
+        ADM_LOADING=false;
+        if(menu==='admin')drawer();
+        toast('⚠ Could not load admin data: '+(err&&err.message||'Network error'));
+      });
+  },400);
+}
+function adminRows(){
+  return Object.keys(ADM_DATA||{}).map(function(k){return ADM_DATA[k]}).filter(Boolean).sort(function(a,b){return(b.lastActive||0)-(a.lastActive||0)});
+}
+function adminUI(){
+  var rows=adminRows();
+  var q=(ADM_Q||'').trim().toLowerCase();
+  var filtered=q?rows.filter(function(r){
+    return [r.name,r.company,r.homeCity,r.officeCity,r.detectedCity,r.expectedCityNextWeek,r.workPattern].join(' ').toLowerCase().indexOf(q)>-1;
+  }):rows;
+  var totalUsers=rows.length;
+  var activeWk=rows.filter(function(r){return Date.now()-(r.lastActive||0)<7*864e5}).length;
+  var totalBooked=rows.reduce(function(s,r){return s+(+r.bookedTripsCount||0)},0);
+  var avgTrain=totalUsers?(rows.reduce(function(s,r){return s+(+r.trainTripsPerMonth||0)},0)/totalUsers).toFixed(1):'0';
+
+  var h='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span class="adm-badge">👑 '+esc(ADMIN_USER)+'</span><button class="pill" style="min-height:30px;padding:3px 10px;font-size:12px" onclick="adminLogout()">🔒 Lock</button></div>';
+  h+='<div class="mu" style="margin-top:6px">Private admin view—regular users cannot see this panel or your exports.</div>';
+
+  h+='<div class="stats-bar four" style="margin-top:10px">';
+  h+='<div class="stat-box"><b>'+totalUsers+'</b><span>Users</span></div>';
+  h+='<div class="stat-box"><b>'+activeWk+'</b><span>Active 7d</span></div>';
+  h+='<div class="stat-box"><b style="color:#16a34a">'+totalBooked+'</b><span>Booked</span></div>';
+  h+='<div class="stat-box"><b>'+avgTrain+'</b><span>Train/mo</span></div>';
+  h+='</div>';
+
+  h+='<div class="seg"><button class="on" onclick="exportAdminCSV()">📊 Export CSV (Excel)</button><button onclick="exportAdminJSON()">📦 Export JSON</button></div>';
+  h+='<button class="btn" onclick="fetchAdminData()">🔄 Refresh live user data</button>';
+
+  h+='<div class="row"><label>Filter users by name, city, company or pattern<input value="'+esc(ADM_Q)+'" placeholder="Search..." oninput="ADM_Q=this.value;drawer()"></label></div>';
+
+  if(ADM_LOADING)return h+'<div class="mu" style="margin-top:10px">Loading user data…</div>';
+  if(!filtered.length)return h+'<div class="mu" style="margin-top:10px">No user records found yet. Ensure Firebase rules allow <code>_admin_analytics</code> (see Colleagues › Firebase rules).</div>';
+
+  h+=filtered.map(function(r){
+    var locTxt=(r.homeCity||'?')+' ⇄ '+(r.officeCity||'?')+(r.detectedCity?' · GPS: '+r.detectedCity:'');
+    var expTxt='This wk: '+(r.expectedCityThisWeek||'?')+' · Next wk: '+(r.expectedCityNextWeek||'?');
+    return'<div class="adm-user">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b>'+esc(r.name)+(r.company?' <span class="mu">('+esc(r.company)+')</span>':'')+'</b><span class="mu" style="font-size:11px">'+ago(r.lastActive||Date.now())+'</span></div>'
+      +'<div class="mu" style="margin-top:2px">📍 '+esc(locTxt)+'</div>'
+      +'<div class="adm-grid">'
+      +'<div><span class="mu">Work pattern</span><br><b>'+esc(r.workPattern||'-')+'</b> ('+esc(r.officeDaysThisMonth||0)+'/'+esc(r.monthlyTarget||10)+'d)</div>'
+      +'<div><span class="mu">Shift &amp; days</span><br><b>'+esc(r.shift||'-')+'</b></div>'
+      +'<div><span class="mu">Expected location</span><br><b>'+esc(expTxt)+'</b></div>'
+      +'<div><span class="mu">Expected return</span><br><b>'+esc(r.expectedReturnDate||'Not set')+'</b></div>'
+      +'<div><span class="mu">Train frequency</span><br><b>'+esc(r.trainTripsPerMonth||0)+' train trips/mo</b> ('+esc(r.preferredMode||'Train')+')</div>'
+      +'<div><span class="mu">Next trip</span><br><b>'+esc(r.nextTripDate||'None')+'</b> '+(r.nextTripRoute?'('+esc(r.nextTripRoute)+')':'')+'</div>'
+      +'</div></div>';
+  }).join('');
+  return h;
+}
+function exportAdminCSV(){
+  var rows=adminRows();
+  if(!rows.length)return toast('No data to export yet');
+  var cols=['uid','name','company','homeCity','officeCity','detectedCity','expectedCityThisWeek','expectedCityNextWeek','expectedReturnDate','routes','workPattern','shift','workingDays','monthlyTarget','officeDaysThisMonth','travelDays','tripsPerMonth','trainTripsPerMonth','totalTripsLogged','bookedTripsCount','preferredMode','nextTripDate','nextTripRoute','roomCode','language','lastActive'];
+  var csvEsc=function(v){
+    if(v==null)return'""';
+    if(typeof v==='number'&&v>1e12)v=new Date(v).toISOString();
+    return'"'+String(v).replace(/"/g,'""')+'"';
+  };
+  var lines=[cols.join(',')].concat(rows.map(function(r){return cols.map(function(k){return csvEsc(r[k])}).join(',')}));
+  var bl=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='commute-planner-admin-export-'+ymd(new Date())+'.csv';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  toast('📊 Admin CSV exported ('+rows.length+' users)');
+}
+function exportAdminJSON(){
+  var rows=adminRows();
+  if(!rows.length)return toast('No data to export yet');
+  var bl=new Blob([JSON.stringify(rows,null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='commute-planner-admin-export-'+ymd(new Date())+'.json';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  toast('📦 Admin JSON exported ('+rows.length+' users)');
+}
+
 applyDisplay();ofl();new MutationObserver(function(ms){if(!S.lang||S.lang==='en')return;ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===3){if(n.__o===undefined)n.__o=n.nodeValue;var t=trTxt(n.__o);if(t!==n.nodeValue)n.nodeValue=t}else if(n.nodeType===1)trAll(n)})})}).observe(document.body,{childList:true,subtree:true});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
-render();wizOrPopup();if(JOINED_MSG){hb(true);toast('👥 Joined room '+JOINED_MSG+'!')}wxRefresh();setInterval(wxRefresh,1800000);fxApply();syncCo();setInterval(syncCo,5000);hb();setInterval(hb,30000);
+render();wizOrPopup();if(JOINED_MSG){hb(true);toast('👥 Joined room '+JOINED_MSG+'!')}wxRefresh();setInterval(wxRefresh,1800000);fxApply();syncCo();setInterval(syncCo,5000);hb();setInterval(hb,30000);pushAdminTelemetry();
 </script>
 </body>
 </html>

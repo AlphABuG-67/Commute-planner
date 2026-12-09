@@ -192,7 +192,7 @@ body.acc .c[data-dt]::after{content:attr(data-dt);position:absolute;top:1px;righ
 .wzl{text-align:center;padding:18px 0}.wzl b{display:block;font-size:19px;margin:14px 0 4px}
 .trk{position:relative;height:34px;border-bottom:3px solid var(--bd);overflow:hidden}.trk span{position:absolute;bottom:0;font-size:26px;animation:trn 1.4s linear infinite}@keyframes trn{from{left:-30px}to{left:100%}}
 .wxp{display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;font-size:13px;color:var(--mu)}.wxp b{color:var(--tx)}
-#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+#fxc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
 </style>
 </head>
 <body>
@@ -967,24 +967,56 @@ function wxRefresh(){var pl=wxPlace();if(!pl){WXD=null;wxChip();fxApply();return
  wxGet(pl).then(function(d){WXD=Object.assign({city:pl},d);wxChip();fxApply()}).catch(function(){WXD=null;wxChip();fxApply()})}
 function wxDayFill(){var el=document.getElementById('wxd');if(!el||!sel||!P().routes.length)return;var d=pd(sel),t=trip(d),pl=(t.going||t.booked)?destOf(d):(dayType(d)==='Office'?R0().a:R0().b),k=sel;if(!pl||pl==='Other'||pl==='Work'||pl==='Home')return;
  wxGet(pl).then(function(x){var f=x.days[k],e=document.getElementById('wxd');if(!f||!e||sel!==k)return;e.innerHTML=wxIco(f.c)+' <b>'+esc(pl)+'</b> · '+f.hi+'° / '+f.lo+'° · '+wxTxt(f.c)}).catch(function(){})}
-// ===== Background effects: weather first, season as fallback =====
-var FXK='',FXP=[],FXC=null,FXX=null,FW=0,FH=0;
+// ===== Background effects: live weather + season together =====
+var FXK='',FXL=[],FXC=null,FXX=null,FW=0,FH=0;
 function season(){var m=new Date().getMonth();return m===11||m<2?'snow':m<5?'flower':m<8?'rain':'leaf'}
-function fxKind(){var m=S.fx||'auto';if(m==='off')return'';if(m==='auto'&&WXD&&WXD.city===wxPlace())return wxKind(WXD.cur.c);return season()}
+function fxKinds(){
+  var m=S.fx||'both';
+  if(m==='off')return[];
+  if(m==='season')return[season()];
+  var hasWx=WXD&&WXD.city===wxPlace();
+  if(m==='auto')return[hasWx?wxKind(WXD.cur.c):season()];
+  var out=[];
+  if(hasWx)out.push(wxKind(WXD.cur.c));
+  var sn=season();
+  if(out.indexOf(sn)<0)out.push(sn);
+  return out;
+}
 function fxMk(k,init){var r=Math.random;return{x:r()*FW,y:init?r()*FH:-20,r:1.5+r()*2.5,v:.4+r()*.9,l:8+r()*10,ph:r()*6.28,s:12+r()*8,rot:r()*6.28,vr:(r()-.5)*.04,w:110+r()*90,cy:20+r()*140,e:k==='flower'?['🌸','🌼','🌺','🌷'][Math.floor(r()*4)]:['🍂','🍁'][Math.floor(r()*2)]}}
-function fxApply(){if(!FXC){FXC=document.createElement('canvas');FXC.id='fx';document.body.appendChild(FXC);FXX=FXC.getContext('2d');var rz=function(){FW=FXC.width=innerWidth;FH=FXC.height=innerHeight};rz();addEventListener('resize',rz);requestAnimationFrame(fxLoop)}
- var k=fxKind();if(k===FXK)return;FXK=k;FXP=[];var N={snow:36,rain:55,flower:16,leaf:14,cloud:4}[k]||0;for(var i=0;i<N;i++)FXP.push(fxMk(k,true))}
-function fxLoop(t){requestAnimationFrame(fxLoop);var x=FXX;if(!x||document.hidden)return;x.clearRect(0,0,FW,FH);if(!FXK||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
- var th=document.documentElement.getAttribute('data-theme'),dk=th==='dark'||(!th&&matchMedia('(prefers-color-scheme:dark)').matches);
- if(FXK==='clear'){var g=x.createRadialGradient(FW-40,40,4,FW-40,40,150+12*Math.sin(t/900));g.addColorStop(0,dk?'rgba(253,224,71,.30)':'rgba(251,191,36,.40)');g.addColorStop(1,'rgba(251,191,36,0)');x.fillStyle=g;x.fillRect(0,0,FW,320);return}
- FXP.forEach(function(p){
-  if(FXK==='snow'){p.y+=p.v;p.x+=Math.sin(p.ph+t/1200)*.5;if(p.y>FH+5){p.y=-5;p.x=Math.random()*FW}x.beginPath();x.arc(p.x,p.y,p.r,0,6.3);x.fillStyle='rgba(255,255,255,.95)';x.fill();x.strokeStyle='rgba(120,150,190,.55)';x.lineWidth=.8;x.stroke()}
-  else if(FXK==='rain'){p.y+=p.v+5;p.x-=1;if(p.y>FH){p.y=-20;p.x=Math.random()*FW}x.strokeStyle=dk?'rgba(147,197,253,.45)':'rgba(59,110,180,.38)';x.lineWidth=1.2;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-1.5,p.y+p.l);x.stroke()}
-  else if(FXK==='cloud'){p.x+=p.v*.4;if(p.x>FW+p.w)p.x=-p.w;x.fillStyle=dk?'rgba(200,215,235,.14)':'rgba(255,255,255,.65)';var w=p.w;x.beginPath();x.arc(p.x,p.cy,w*.22,0,6.3);x.arc(p.x+w*.25,p.cy-w*.1,w*.28,0,6.3);x.arc(p.x+w*.55,p.cy,w*.22,0,6.3);x.fill()}
-  else{p.y+=p.v;p.x+=Math.sin(p.ph+t/1500)*.7;p.rot+=p.vr;if(p.y>FH+20){p.y=-20;p.x=Math.random()*FW}x.save();x.translate(p.x,p.y);x.rotate(p.rot);x.font=p.s+'px serif';x.fillText(p.e,0,0);x.restore()}})}
+function fxApply(){
+  if(!FXC){FXC=document.createElement('canvas');FXC.id='fxc';document.body.appendChild(FXC);FXX=FXC.getContext('2d');var rz=function(){FW=FXC.width=innerWidth;FH=FXC.height=innerHeight};rz();addEventListener('resize',rz);requestAnimationFrame(fxLoop)}
+  var ks=fxKinds(),sig=ks.join('+');
+  if(sig===FXK)return;
+  FXK=sig;
+  var counts={snow:36,rain:55,flower:16,leaf:14,cloud:4};
+  FXL=ks.map(function(k){var arr=[],n=counts[k]||0;for(var i=0;i<n;i++)arr.push(fxMk(k,true));return{k:k,p:arr}});
+}
+function fxLoop(t){
+  requestAnimationFrame(fxLoop);
+  var x=FXX;if(!x||document.hidden)return;
+  x.clearRect(0,0,FW,FH);
+  if(!FXL.length||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  var th=document.documentElement.getAttribute('data-theme'),dk=th==='dark'||(!th&&matchMedia('(prefers-color-scheme:dark)').matches);
+  FXL.forEach(function(L){
+    var k=L.k;
+    if(k==='clear'){
+      var g=x.createRadialGradient(FW-40,40,4,FW-40,40,150+12*Math.sin(t/900));
+      g.addColorStop(0,dk?'rgba(253,224,71,.30)':'rgba(251,191,36,.40)');
+      g.addColorStop(1,'rgba(251,191,36,0)');
+      x.fillStyle=g;x.fillRect(0,0,FW,320);
+      return;
+    }
+    L.p.forEach(function(p){
+      if(k==='snow'){p.y+=p.v;p.x+=Math.sin(p.ph+t/1200)*.5;if(p.y>FH+5){p.y=-5;p.x=Math.random()*FW}x.beginPath();x.arc(p.x,p.y,p.r,0,6.3);x.fillStyle='rgba(255,255,255,.95)';x.fill();x.strokeStyle='rgba(120,150,190,.55)';x.lineWidth=.8;x.stroke()}
+      else if(k==='rain'){p.y+=p.v+5;p.x-=1;if(p.y>FH){p.y=-20;p.x=Math.random()*FW}x.strokeStyle=dk?'rgba(147,197,253,.45)':'rgba(59,110,180,.38)';x.lineWidth=1.2;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-1.5,p.y+p.l);x.stroke()}
+      else if(k==='cloud'){p.x+=p.v*.4;if(p.x>FW+p.w)p.x=-p.w;x.fillStyle=dk?'rgba(200,215,235,.14)':'rgba(255,255,255,.65)';var w=p.w;x.beginPath();x.arc(p.x,p.cy,w*.22,0,6.3);x.arc(p.x+w*.25,p.cy-w*.1,w*.28,0,6.3);x.arc(p.x+w*.55,p.cy,w*.22,0,6.3);x.fill()}
+      else{p.y+=p.v;p.x+=Math.sin(p.ph+t/1500)*.7;p.rot+=p.vr;if(p.y>FH+20){p.y=-20;p.x=Math.random()*FW}x.save();x.translate(p.x,p.y);x.rotate(p.rot);x.font=p.s+'px serif';x.fillText(p.e,0,0);x.restore()}
+    });
+  });
+}
 function setFx(v){S.fx=v;save();fxApply();drawer()}
-function dispUI(){var L=[['en','English'],['ta','தமிழ்'],['ml','മലയാളം'],['hi','हिन्दी']],F=[['s','Small'],['n','Normal'],['l','Large'],['x','Extra large']],X=[['auto','Weather'],['season','Season'],['off','Off']];
- return'<h3>Background effects</h3><div class="seg">'+X.map(function(x){return'<button class="'+((S.fx||'auto')===x[0]?'on':'')+'" onclick="setFx(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div><div class="mu" style="margin-top:6px">Weather shows today’s sky for your current city (office city in office weeks, home town in WFH weeks). If it can’t load, the season is used: snow in winter, flowers in spring, rain in monsoon, leaves in autumn. Weather comes from Open-Meteo and only the city name is sent.</div><h3>Language</h3><div class="seg">'+L.map(function(x){return'<button class="'+((S.lang||'en')===x[0]?'on':'')+'" onclick="setLang(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div><div class="mu" style="margin-top:6px">Main menus and buttons are translated. Longer messages stay in English for now. Tell me any wording to improve.</div><h3>Text size</h3><div class="seg">'+F.map(function(x){return'<button class="'+((S.fs||'n')===x[0]?'on':'')+'" onclick="setFs(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div><h3>Easier to read</h3><label class="ck"><input type="checkbox" '+(S.acc?'checked':'')+' onchange="togAcc(this.checked)">Show O / H letters on days (not only colours)</label>'}
+function dispUI(){var L=[['en','English'],['ta','தமிழ்'],['ml','മലയാളം'],['hi','हिन्दी']],F=[['s','Small'],['n','Normal'],['l','Large'],['x','Extra large']],X=[['both','Both'],['auto','Weather'],['season','Season'],['off','Off']];
+ return'<h3>Background effects</h3><div class="seg">'+X.map(function(x){return'<button class="'+((S.fx||'both')===x[0]?'on':'')+'" onclick="setFx(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div><div class="mu" style="margin-top:6px"><b>Both</b> shows your city’s live sky (sun, clouds, rain) and seasonal effects (snow in winter, flowers in spring, rain in monsoon, leaves in autumn) at the same time alongside the live temperature card. Weather comes from Open-Meteo and only the city name is sent.</div><h3>Language</h3><div class="seg">'+L.map(function(x){return'<button class="'+((S.lang||'en')===x[0]?'on':'')+'" onclick="setLang(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div><div class="mu" style="margin-top:6px">Main menus and buttons are translated. Longer messages stay in English for now. Tell me any wording to improve.</div><h3>Text size</h3><div class="seg">'+F.map(function(x){return'<button class="'+((S.fs||'n')===x[0]?'on':'')+'" onclick="setFs(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div><h3>Easier to read</h3><label class="ck"><input type="checkbox" '+(S.acc?'checked':'')+' onchange="togAcc(this.checked)">Show O / H letters on days (not only colours)</label>'}
 
 applyDisplay();ofl();new MutationObserver(function(ms){if(!S.lang||S.lang==='en')return;ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===3){if(n.__o===undefined)n.__o=n.nodeValue;var t=trTxt(n.__o);if(t!==n.nodeValue)n.nodeValue=t}else if(n.nodeType===1)trAll(n)})})}).observe(document.body,{childList:true,subtree:true});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 render();wizOrPopup();wxRefresh();setInterval(wxRefresh,1800000);fxApply();syncCo();setInterval(syncCo,5000);hb();setInterval(hb,30000);

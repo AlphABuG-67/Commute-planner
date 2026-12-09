@@ -193,6 +193,29 @@ body.acc .c[data-dt]::after{content:attr(data-dt);position:absolute;top:1px;righ
 .trk{position:relative;height:34px;border-bottom:3px solid var(--bd);overflow:hidden}.trk span{position:absolute;bottom:0;font-size:26px;animation:trn 1.4s linear infinite}@keyframes trn{from{left:-30px}to{left:100%}}
 .wxp{display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;font-size:13px;color:var(--mu)}.wxp b{color:var(--tx)}
 #fxc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+
+/* Quick Actions, Attendance Counter, Friends Expected & SMS Modal */
+.qa-strip{display:flex;gap:8px;margin-bottom:10px}
+.qa-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:transform .12s ease}
+.qa-btn:active{transform:scale(.97)}
+.att-card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.att-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:6px}
+.att-bar{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--bd)}
+.att-fill{height:100%;background:linear-gradient(90deg,var(--ac2),var(--ac));border-radius:99px;transition:width .3s ease}
+.att-fill.done{background:linear-gradient(90deg,#15803d,#22c55e)}
+.fr-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--bd);cursor:pointer;transition:transform .12s ease}
+.fr-row:last-child{border-bottom:0;padding-bottom:2px}
+.fr-row:active{transform:scale(.98)}
+.fr-badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;white-space:nowrap}
+.fr-badge.bk{background:rgba(34,197,94,.16);color:#15803d}
+.fr-badge.go{background:rgba(245,158,11,.18);color:#b45309}
+.fr-badge.loc{background:rgba(59,130,246,.16);color:#1d4ed8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fr-badge.bk{color:#4ade80}:root:not([data-theme="light"]) .fr-badge.go{color:#fbbf24}:root:not([data-theme="light"]) .fr-badge.loc{color:#93c5fd}}
+:root[data-theme="dark"] .fr-badge.bk{color:#4ade80}:root[data-theme="dark"] .fr-badge.go{color:#fbbf24}:root[data-theme="dark"] .fr-badge.loc{color:#93c5fd}
+#smsm{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:46;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+#smsm.on{display:flex}
+.code-box{width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.35;background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:10px;color:var(--tx);white-space:pre;overflow-x:auto;max-height:220px}
+.loc-ban{background:var(--H);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -238,17 +261,22 @@ body.acc .c[data-dt]::after{content:attr(data-dt);position:absolute;top:1px;righ
 <div id="cf"></div>
 <div id="wz"></div><div id="ofl">📴 You’re offline. Changes are saved on this phone and will sync when you’re back online.</div><div id="ts"></div>
 <div id="nf" onclick="if(event.target===this)closeNf()"></div>
+<div id="smsm" onclick="if(event.target===this)closeSms()"></div>
 <input type="file" id="imp-file" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
 
 <nav id="bt">
   <button onclick="dr(1)">☰<small>Menu</small></button>
+  <button onclick="openSms()">📋<small>Paste SMS</small></button>
   <button onclick="mo=0;render();window.scrollTo(0,0)">📅<small>Today</small></button>
   <button class="bel" onclick="openNf()">🔔<span class="bdg"></span><small>Alerts</small></button>
 </nav>
 
 <script>
 var CONTACT='anirudhannu70258@gmail.com';
+var DEFAULT_DB='https://commute-planner67-default-rtdb.firebaseio.com';
 var D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+var STN={MAS:'Chennai',MS:'Chennai',TBM:'Chennai',PER:'Chennai',SBC:'Bangalore',YPR:'Bangalore',SMVB:'Bangalore',BNC:'Bangalore',KJM:'Bangalore',TLY:'Thalassery',ERS:'Kochi',ERN:'Kochi',CLT:'Kozhikode',CAN:'Kannur',TVC:'Thiruvananthapuram',TCR:'Thrissur',CBE:'Coimbatore',MDU:'Madurai',MAQ:'Mangalore',MAJN:'Mangalore',SC:'Hyderabad',HYB:'Hyderabad',KCG:'Hyderabad',CSMT:'Mumbai',LTT:'Mumbai',MMCT:'Mumbai',BDTS:'Mumbai',PUNE:'Pune',NDLS:'Delhi',NZM:'Delhi',DLI:'Delhi',HWH:'Kolkata',SDAH:'Kolkata',ADI:'Ahmedabad',JP:'Jaipur',BZA:'Vijayawada',VSKP:'Visakhapatnam',SA:'Salem',ED:'Erode',PGT:'Palakkad',SRR:'Shoranur',KTYM:'Kottayam',QLN:'Kollam',ALLP:'Alappuzha'};
 var SH={Day:['09:00','18:00'],Evening:['14:00','23:00'],Night:['22:00','07:00'],Off:['','']};
 var TR={
   'Chennai → Thalassery':[['12601','Mangalore Mail','MAS 20:10','TLY 08:33 +1'],['16159','Mangalore Express','MS (Egmore) 23:10','TLY 15:19 +1'],['12685','MAS–MAQ SF Express','MAS 16:20','TLY 04:08 +1'],['22637','West Coast Express','MAS 13:25','TLY 01:44 +1']],
@@ -383,7 +411,7 @@ function trip(d){return P().trips[ymd(d)]||{}}
 function markOf(k){return (P().marks||{})[k]||''}
 function setMark(v){var m=P().marks;if(v)m[sel]=v;else delete m[sel];save();render()}
 function dirOf(d){var t=typ(ymd(sun(d))),st=d.getDay()<=3;return(t==='Office')===st?'Go to '+R0().a:'Return home'}
-function origOf(d){var r=R0();return dirOf(d)!=='Return home'?r.b:r.a}
+function origOf(d){var t=trip(d);if(t.from)return t.from;var r=R0();return dirOf(d)!=='Return home'?r.b:r.a}
 function destOf(d){
   var t=trip(d),r=R0();
   if(t.dest==='Other'&&t.customDest&&t.customDest.trim())return t.customDest.trim();
@@ -472,7 +500,7 @@ function importBackup(ev){
 }
 
 // Navigation, Modals & Confirmations
-var MENU_TITLES={profile:'👤 Profile',travel:'🚆 Travel details',work:'⏰ Working hours',sched:'🗓 Office pattern',disp:'🌐 Display & language',trains:'🛟 Backup trains',co:'👥 Colleagues',privacy:'🔒 Privacy & security',fb:'💬 Feedback & contact'};
+var MENU_TITLES={profile:'👤 Profile',travel:'🚆 Travel details',work:'⏰ Working hours',sched:'🗓 Office pattern',disp:'🌐 Display & language',trains:'🛟 Backup trains',co:'👥 Colleagues',gmail:'📧 Gmail Auto-Sync',privacy:'🔒 Privacy & security',fb:'💬 Feedback & contact'};
 function dr(o){document.body.classList.toggle('open',!!o);if(o){menu='';drawer()}}
 function go(m){menu=m;drawer();document.getElementById('dr').scrollTop=0}
 function toast(m){var e=document.getElementById('ts');e.textContent=m;e.className='on';clearTimeout(toast.t);toast.t=setTimeout(function(){e.className=''},2400)}
@@ -531,6 +559,7 @@ function drawer(){
     // Grouped Settings & Support Card
     h+='<div class="set-group">';
     h+='<div class="theme-row"><div style="display:flex;align-items:center;gap:10px"><span class="ico-badge ic-amber" style="width:34px;height:34px;font-size:16px">🎨</span><b style="font-size:14px">Theme</b></div><div class="theme-pills">'+['auto','light','dark'].map(function(m){return'<button class="'+(S.theme===m?'on':'')+'" onclick="setTheme(\''+m+'\')">'+m[0].toUpperCase()+m.slice(1)+'</button>'}).join('')+'</div></div>';
+    h+='<button class="set-row" onclick="go(\'gmail\')"><span class="ico-badge ic-blue">📧</span><div class="set-row-txt"><b>Gmail Auto-Sync</b><span>Auto-sync IRCTC emails to your room</span></div><span class="chev">›</span></button>';
     h+='<button class="set-row" onclick="go(\'disp\')"><span class="ico-badge ic-amber">🌐</span><div class="set-row-txt"><b>Display &amp; language</b><span>Language, text size, easier reading</span></div><span class="chev">›</span></button>';
     h+='<button class="set-row" onclick="go(\'privacy\')"><span class="ico-badge ic-green">🔒</span><div class="set-row-txt"><b>Privacy &amp; backup</b><span>Storage, JSON export &amp; restore</span></div><span class="chev">›</span></button>';
     h+='<button class="set-row" onclick="go(\'fb\')"><span class="ico-badge ic-purple">💬</span><div class="set-row-txt"><b>Feedback &amp; contact</b><span>Report an issue or suggest an idea</span></div><span class="chev">›</span></button>';
@@ -556,6 +585,7 @@ function sec(m,p,w){
   if(m==='travel'){
     h='<h3>My routes</h3>'+(p.routes.length?p.routes.map(function(r,i){return'<div class="tr"><b>'+esc(r.a)+' ⇄ '+esc(r.b)+'</b> <button class="x" onclick="delRoute('+i+')">✕</button><div class="mu">🚆 '+trainCountForDir(r.a+' → '+r.b)+' trains → · '+trainCountForDir(r.b+' → '+r.a)+' trains ←</div><div class="seg"><button onclick="openRt('+i+',0)">🛟 Trains '+esc(r.a)+' → '+esc(r.b)+'</button><button onclick="openRt('+i+',1)">🛟 Trains '+esc(r.b)+' → '+esc(r.a)+'</button></div></div>'}).join(''):'<div class="mu">No routes yet. Add the two cities you travel between.</div>');
     h+='<div class="row"><label>From<input id="ra" list="city-list" placeholder="Home town, e.g. Kochi"></label><label>To<input id="rb" list="city-list" placeholder="Work city, e.g. Bangalore"></label></div><button class="btn p" onclick="addRoute()">+ Add route (works both ways)</button><div class="mu" style="margin-top:6px">Type any city in India—your first route sets default Go / Return trips.</div>';
+    h+='<h3>Public holidays</h3><div class="mu">Auto-mark major Indian holidays (2026–27) so they don’t count against your monthly office attendance target.</div><button class="btn" onclick="loadHolidays()">🎉 Load Indian Holidays (2026–27)</button>';
     return h+'<h3>Travel days</h3><div class="mu">Days you usually travel. They are highlighted on the calendar.</div>'+dayBtns('travel',p.travel)+(p.travel.length?'':'<div class="warn" style="margin-top:6px">No travel days chosen. Tap the days you travel.</div>');
   }
   if(m==='work'){
@@ -563,6 +593,8 @@ function sec(m,p,w){
     if(w.shift!=='Off')h+='<label>Start<input type="time" value="'+w.start+'" onchange="setWork(\'start\',this.value)"></label><label>End<input type="time" value="'+w.end+'" onchange="setWork(\'end\',this.value)"></label>';
     h+='</div>';
     if(w.shift!=='Off'&&w.end&&w.end<=w.start)h+='<div class="mu" style="margin-top:6px">🌙 Night shift: ends next morning at '+w.end+'.</div>';
+    var tgt=(w.target!=null)?w.target:10;
+    h+='<h3>Monthly office target</h3><div class="mu">Track how many office days you complete each month (set 0 to hide).</div><div class="row"><label>Target office days / month<input type="number" min="0" max="31" value="'+tgt+'" onchange="setTarget(this.value)"></label></div>';
     return h+'<h3>Working days</h3>'+dayBtns('days',w.days);
   }
   if(m==='sched')return schedUI();
@@ -572,8 +604,20 @@ function sec(m,p,w){
     return'<label class="mu">Select route direction<select onchange="setDir(this.value)">'+ds.map(function(k){return'<option'+(k===dir?' selected':'')+'>'+esc(k)+'</option>'}).join('')+'</select></label>'+trainList()+'<div class="mu" style="margin-top:10px">Built-in times are from public timetables. Always confirm on IRCTC before booking.</div>';
   }
   if(m==='co')return coUI();
+  if(m==='gmail'){
+    var c=CO();
+    return'<div class="mu">Automatically sync your IRCTC booking &amp; cancellation emails from Gmail straight into this app and your Colleagues room—no manual typing needed.</div>'
+      +(!c.room?'<div class="warn" style="margin-top:8px">Tip: Create or join a Room Code in Colleagues first so it auto-fills below.</div>':'')
+      +'<h3>Setup (2 minutes)</h3><div class="mu">1. Copy the script below.<br>2. Open <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> → <b>New project</b>.<br>3. Replace the starter code and click <b>Save</b>.<br>4. Click <b>Run</b> once to grant Gmail permission.<br>5. Click <b>Triggers (⏰)</b> → <b>Add Trigger</b> → choose <b>syncIRCTC</b> → <b>Time-driven</b> → <b>Every 15 minutes</b>.</div>'
+      +'<button class="btn p" onclick="copyGmailScript()">📋 Copy Gmail Sync Script</button>'
+      +'<pre class="code-box" style="margin-top:10px">'+esc(gmailScriptText())+'</pre>';
+  }
   if(m==='privacy'){
-    return'<h3>Backup &amp; Restore</h3><div class="mu">Your data lives locally in this browser. Download a backup before clearing browser cache or switching phones.</div><div class="seg"><button class="on" onclick="exportBackup()">⬇ Download (.json)</button><button onclick="triggerImport()">⬆ Restore backup</button></div><h3>Where your data lives</h3><div class="mu">Your profiles, notes, routes and bookings are saved only on this device unless you turn on Colleague sharing.</div><h3>What colleagues can see</h3><div class="mu">Only if you switch on “Share my booked tickets”: your name, company, travel date, destination and train name. Coach, PNR and fare stay private on your device.</div><h3>Auto-save</h3><div class="mu">Every change saves instantly, so nothing is lost if you close the page.</div><button class="btn dg" style="margin-top:14px" onclick="ask(\'wipe\')">⏏ Log out &amp; clear this device</button>';
+    var bkKey=S.bkKey||'';
+    return'<h3>Cloud Profile Sync (Free)</h3><div class="mu">Save your schedules, routes &amp; trips to the cloud so you never lose data if you clear browser cache or switch phones.</div>'
+      +'<div class="row"><label>Your personal backup key<input id="bkk" value="'+esc(bkKey)+'" placeholder="Generate or enter 8-char key" style="text-transform:uppercase;letter-spacing:1px;font-weight:700"></label></div>'
+      +'<div class="seg"><button class="on" onclick="cloudSave()">☁️ Save to cloud</button><button onclick="cloudLoad()">📥 Restore from cloud</button></div>'
+      +'<h3>File Backup &amp; Restore</h3><div class="mu">Or save an offline backup file directly to your phone.</div><div class="seg"><button onclick="exportBackup()">⬇ Download (.json)</button><button onclick="triggerImport()">⬆ Restore file</button></div><h3>Where your data lives</h3><div class="mu">Your profiles, notes, routes and bookings are saved only on this device unless you turn on Colleague sharing.</div><h3>What colleagues can see</h3><div class="mu">Only if you switch on “Share my booked tickets”: your name, company, travel date, destination and train name. Coach, PNR and fare stay private on your device.</div><h3>Auto-save</h3><div class="mu">Every change saves instantly, so nothing is lost if you close the page.</div><button class="btn dg" style="margin-top:14px" onclick="ask(\'wipe\')">⏏ Log out &amp; clear this device</button>';
   }
   if(m==='fb'){
     return'<div class="mu">Found a bug or have an idea? Send a message directly to support.</div><div class="row"><label>Type<select id="ft"><option>Problem</option><option>Suggestion</option><option>Opinion</option></select></label></div><div class="row"><label>Your message<textarea id="fx" rows="5" placeholder="Write your message here..."></textarea></label></div><button class="btn p" onclick="sendFb()">✉️ Send by email</button><div class="mu" style="margin-top:10px">Support email: <a href="mailto:'+CONTACT+'">'+CONTACT+'</a></div>';
@@ -591,9 +635,46 @@ function tgl(k,i){var a=k==='days'?P().work.days:P().travel,x=a.indexOf(i);x>-1?
 function dayBtns(k,a){return'<div class="seg">'+D.map(function(x,i){return'<button class="'+(a.indexOf(i)>-1?'on':'')+'" onclick="tgl(\''+k+'\','+i+')">'+x+'</button>'}).join('')+'</div>'}
 
 // Colleagues & Live Sync
-function CO(){S.co=S.co||{db:'',room:'',on:false,uid:'u'+Math.random().toString(36).slice(2,10)};return S.co}
-function inviteLoad(){var q=new URLSearchParams(location.search),c=CO();if(q.get('d')){c.db=q.get('d');c.room=(q.get('r')||'').replace(/[^a-zA-Z0-9]/g,'');save();if(history.replaceState)history.replaceState(null,'',location.pathname)}}
-function base(){var c=CO();return c.db.replace(/\/+$/,'')+'/rooms/'+c.room+'/'}
+function CO(){
+  S.co=S.co||{db:DEFAULT_DB,room:'',on:false,uid:'u'+Math.random().toString(36).slice(2,10)};
+  if(!S.co.db)S.co.db=DEFAULT_DB;
+  return S.co;
+}
+var JOINED_MSG='';
+function inviteLoad(){
+  var q=new URLSearchParams(location.search),c=CO();
+  var r=(q.get('r')||'').replace(/[^a-zA-Z0-9]/g,'').toUpperCase();
+  if(q.get('d'))c.db=q.get('d');
+  else c.db=DEFAULT_DB;
+  if(r){
+    c.room=r;
+    c.on=true;
+    save();
+    JOINED_MSG=r;
+    if(history.replaceState)history.replaceState(null,'',location.pathname);
+  }
+}
+function genRoomCode(){
+  var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789',out='';
+  for(var i=0;i<6;i++)out+=chars.charAt(Math.floor(Math.random()*chars.length));
+  return out;
+}
+function createRoom(){
+  var c=CO(),code=genRoomCode();
+  c.db=DEFAULT_DB;c.room=code;c.adminRoom=code;c.on=true;
+  save();ALL={};FR={};NF=[];lastH='';FRL=false;
+  hb(true);Object.keys(P().trips).forEach(pub);syncCo();render();drawer();
+  toast('👑 Room '+code+' created! Share code or link to add friends.');
+}
+function joinRoom(){
+  var raw=(g('crm')||'').replace(/[^a-zA-Z0-9]/g,'').toUpperCase();
+  if(!raw)return toast('Enter a room code first');
+  var c=CO();c.db=DEFAULT_DB;c.room=raw;c.on=true;
+  save();ALL={};FR={};NF=[];lastH='';FRL=false;
+  hb(true);Object.keys(P().trips).forEach(pub);syncCo();render();drawer();
+  toast('✓ Joined room '+raw);
+}
+function base(){var c=CO();return (c.db||DEFAULT_DB).replace(/\/+$/,'')+'/rooms/'+c.room+'/'}
 function cu(k){return base()+'trips/'+k}
 function me(){return CO().uid+'-'+P().id}
 function ini(n){return(n||'?').trim().charAt(0).toUpperCase()}
@@ -620,45 +701,59 @@ var V40={".validate":"newData.isString() && newData.val().length <= 40"};
 function csHtml(){if(CS.ok===null)return'<span class="mu">Connection not checked yet.</span>';return CS.ok?'<span class="sOn">● Connected</span> <span class="mu">· '+new Date(CS.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</span>':'<span class="warn">⚠ '+esc(CS.msg)+'</span>'}
 function csSet(ok,msg){CS={ok:ok,msg:msg||'',t:Date.now()};var e=document.getElementById('cs');if(e)e.innerHTML=csHtml()}
 function fx(url,opt){return fetch(url,opt).then(function(r){return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}
- if(!r.ok){var m=(j&&j.error)||('HTTP '+r.status);throw new Error(/permission/i.test(m)||r.status===401||r.status===403?'Permission denied. Update your Firebase rules (Menu › Colleagues › Copy Firebase rules).':String(m))}return j})})}
+ if(!r.ok){var m=(j&&j.error)||('HTTP '+r.status);throw new Error(/permission/i.test(m)||r.status===401||r.status===403?'Permission denied. Update your Firebase rules in Troubleshooting below.':String(m))}return j})})}
 function copyRules(){try{navigator.clipboard.writeText(RULES);toast('📋 Rules copied. Paste them in Firebase › Rules')}catch(e){prompt('Copy these rules:',RULES)}}
 function openRt(i,rev){var r=P().routes[i];if(!r)return;dir=rev?r.b+' → '+r.a:r.a+' → '+r.b;go('trains')}
 var FR={};
 function pub(k){var c=CO();if(!c.on||!c.db||!c.room)return;var d=pd(k),t=trip(d),u=cu(k)+'/'+me()+'.json',on=t.going||t.booked;
- fx(u,on?{method:'PUT',body:JSON.stringify({n:P().name,c:CO().level==='basic'?'':(P().company||''),to:destOf(d),tr:CO().level==='basic'?'':(t.train||''),t:Date.now(),bk:!!t.booked})}:{method:'DELETE'}).then(function(){csSet(true);hb(true);syncCo()}).catch(function(e){if(!navigator.onLine)return;csSet(false,e.message);toast('⚠ Sharing failed. Open Menu › Colleagues › Test connection')})}
+ fx(u,on?{method:'PUT',body:JSON.stringify({n:P().name,c:CO().level==='basic'?'':(P().company||''),from:origOf(d),to:destOf(d),tr:CO().level==='basic'?'':(t.train||''),t:Date.now(),bk:!!t.booked})}:{method:'DELETE'}).then(function(){csSet(true);hb(true);syncCo()}).catch(function(e){if(!navigator.onLine)return;csSet(false,e.message);toast('⚠ Sharing failed. Open Menu › Colleagues › Test connection')})}
 function ev(k,a){var c=CO();if(!c.on||!c.db||!c.room)return;fx(base()+'feed.json',{method:'POST',body:JSON.stringify({u:me(),n:P().name,d:k,a:a,t:Date.now()})}).then(function(){hb(true)}).catch(function(e){csSet(false,e.message)})}
 function syncCo(){var c=CO();if(!c.db||!c.room)return;var b=base();
  Promise.all([fx(b+'trips.json').catch(function(e){csSet(false,e.message)}),fx(b+'feed.json?orderBy=%22%24key%22&limitToLast=40').catch(function(){return null}),fx(b+'members.json').catch(function(){return null})]).then(function(a){
-  if(a[0]===undefined)return;csSet(true);FR=a[2]||{};FRL=true;var fl=document.getElementById('fl');if(fl)fl.innerHTML=friends();
+  if(a[0]===undefined)return;csSet(true);var prevFr=JSON.stringify(FR);FR=a[2]||{};FRL=true;
+  if(c.on&&!FR[me()])hb(false);
+  if(menu==='co'&&document.body.classList.contains('open')&&document.activeElement!==document.getElementById('crm')&&JSON.stringify(FR)!==prevFr)drawer();
+  else{var fl=document.getElementById('fl');if(fl)fl.innerHTML=friends()}
   var fo=a[1]||{},f=Object.keys(fo).map(function(k){return fo[k]});f.sort(function(x,y){return x.t-y.t});
   var h=JSON.stringify([a[0],f]);if(h===lastH)return;var first=lastH==='',pm=NF.length?NF[NF.length-1].t:0;lastH=h;ALL=a[0]||{};NF=f;
   if(c.seen==null){c.seen=Date.now();save()}
   var nw=unread().filter(function(e){return first||e.t>pm});
-  if(nw.length)toast(first?'🔔 '+nw.length+' update'+(nw.length>1?'s':'')+' while you were away. Tap the bell.':'🔔 '+nw[nw.length-1].n+' updated a trip'+(nw.length>1?' (+'+(nw.length-1)+' more)':''));
+  if(nw.length){
+    var nMsg=first?'🔔 '+nw.length+' update'+(nw.length>1?'s':'')+' while you were away. Tap the bell.':'🔔 '+nw[nw.length-1].n+' updated a trip'+(nw.length>1?' (+'+(nw.length-1)+' more)':'');
+    toast(nMsg);
+    if(!first&&document.hidden&&'Notification' in window&&Notification.permission==='granted'){try{new Notification('Commute Planner',{body:nMsg.replace(/^🔔\s*/,'')})}catch(e){}}
+  }
   bell();live()})}
 function coSave(on){var c=CO(),was=c.on;
  if(was&&!on){Object.keys(P().trips).forEach(function(k){fetch(cu(k)+'/'+me()+'.json',{method:'DELETE'}).catch(function(){})});fetch(base()+'members/'+me()+'.json',{method:'DELETE'}).catch(function(){})}
- c.db=g('cdb').trim();c.room=g('crm').replace(/[^a-zA-Z0-9]/g,'');c.on=!!on&&!!c.db&&!!c.room;save();if(c.on){hb(true);Object.keys(P().trips).forEach(pub)}render();drawer()}
-function coTest(){var c=CO();c.db=g('cdb').trim();c.room=g('crm').replace(/[^a-zA-Z0-9]/g,'');save();if(!c.db||!c.room)return toast('Enter Database URL and Room code first');
+ var inp=document.getElementById('crm');if(inp)c.room=inp.value.replace(/[^a-zA-Z0-9]/g,'').toUpperCase();
+ c.db=DEFAULT_DB;c.on=!!on&&!!c.room;save();if(c.on){hb(true);Object.keys(P().trips).forEach(pub)}render();drawer()}
+function coTest(){var c=CO();c.db=DEFAULT_DB;var inp=document.getElementById('crm');if(inp&&inp.value.trim())c.room=inp.value.replace(/[^a-zA-Z0-9]/g,'').toUpperCase();save();if(!c.room)return toast('Create or enter a Room code first');
  var b=base(),r=[],tu=b+'trips/0000-00-00/test-'+c.uid+'.json',mu=b+'members/test-'+c.uid+'.json',ct=document.getElementById('ct');ct.textContent='Testing…';
  var st=function(n,p){return p.then(function(){r.push('✓ '+n)}).catch(function(e){r.push('✗ '+n+' — '+e.message)})};
  st('Read bookings',fx(b+'trips.json')).then(function(){return st('Write a booking',fx(tu,{method:'PUT',body:JSON.stringify({n:'test',c:'',to:'x',tr:'',t:Date.now(),bk:true})}))}).then(function(){return st('Remove test booking',fx(tu,{method:'DELETE'}))}).then(function(){return st('Read notifications',fx(b+'feed.json?orderBy=%22%24key%22&limitToLast=1'))}).then(function(){return st('Write friend entry',fx(mu,{method:'PUT',body:JSON.stringify({n:'test',c:'',s:Date.now()})}))}).then(function(){return st('Read friend list',fx(b+'members.json'))}).then(function(){return fx(mu,{method:'DELETE'}).catch(function(){})}).then(function(){
-  var ok=r.every(function(x){return x.charAt(0)==='✓'});ct.innerHTML=r.map(esc).join('<br>')+(ok?'<br><b>All good. Sharing should work.</b>':'<br><b>Fix: copy the rules below and publish them in Firebase.</b>');csSet(ok,'Some checks failed. Update your Firebase rules.');if(ok)syncCo()})}
+  var ok=r.every(function(x){return x.charAt(0)==='✓'});ct.innerHTML=r.map(esc).join('<br>')+(ok?'<br><b>All good. Sharing works!</b>':'<br><b>Fix: copy the rules below and publish them in Firebase.</b>');csSet(ok,'Some checks failed. Update your Firebase rules.');if(ok)syncCo()})}
 function evTxt(e){return esc(e.n)+({booked:' booked a ticket for ',unbook:' cancelled the ticket for ',going:' is travelling on ',cancel:' is no longer travelling on '}[e.a]||' updated ')+esc(fmt(pd(e.d)))}
 function unread(){var c=CO(),m=me();return NF.filter(function(e){return e.t>(c.seen||0)&&e.u!==m})}
 function bell(){var n=unread().length;[].forEach.call(document.querySelectorAll('.bdg'),function(e){e.textContent=n>9?'9+':n;e.style.display=n?'block':'none'})}
 function openNf(){
   var c=CO(),m=me(),e=document.getElementById('nf'),s=c.seen||0,L=NF.filter(function(x){return x.u!==m}).slice().reverse().slice(0,25);
-  e.innerHTML='<div class="sheet"><button class="ib x2" onclick="closeNf()">✕</button><b style="font-size:18px">🔔 Notifications</b>'+(!c.db||!c.room?'<p class="mu">Set up Colleagues in ☰ to get alerts when friends book or cancel.</p>':L.length?L.map(function(x){return'<div class="nt'+(x.t>s?' un':'')+'"><div>'+evTxt(x)+'</div><div class="mu">'+ago(x.t)+'</div></div>'}).join(''):'<p class="mu">No notifications yet. You’ll see it here when a friend books, travels or cancels.</p>')+'</div>';
+  var pushBtn=('Notification' in window&&Notification.permission==='default')?'<div style="margin-top:8px"><button class="btn sm" onclick="reqPush()">🔔 Enable browser alerts</button></div>':'';
+  e.innerHTML='<div class="sheet"><button class="ib x2" onclick="closeNf()">✕</button><b style="font-size:18px">🔔 Notifications</b>'+pushBtn+(!c.room?'<p class="mu">Create or join a room in ☰ → Colleagues to get alerts when friends book or cancel.</p>':L.length?L.map(function(x){return'<div class="nt'+(x.t>s?' un':'')+'"><div>'+evTxt(x)+'</div><div class="mu">'+ago(x.t)+'</div></div>'}).join(''):'<p class="mu">No notifications yet. You’ll see it here when a friend books, travels or cancels.</p>')+'</div>';
   e.className='on';c.seen=Date.now();save();bell();
 }
 function closeNf(){document.getElementById('nf').className=''}
 function zoom(e){if(e.target.closest('button'))return;var h=document.getElementById('hero');h.classList.add('fast');toast('🚆 Choo choo!');setTimeout(function(){h.classList.remove('fast')},3500)}
 function live(){var a=document.activeElement;if(dmOpen&&a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&a.type!=='checkbox')))return;render()}
 function coInvite(){
-  var c=CO();if(!c.db||!c.room)return toast('Enter Database URL and Room code first');
-  var l=location.origin+location.pathname+'?r='+encodeURIComponent(c.room)+'&d='+encodeURIComponent(c.db);
+  var c=CO();if(!c.room)return toast('Create or enter a Room code first');
+  var l=inviteUrl();
   try{navigator.clipboard.writeText(l);toast('🔗 Invite link copied!')}catch(e){prompt('Copy this invite link:',l)}
+}
+function coWhatsApp(){
+  var c=CO();if(!c.room)return toast('Create or enter a Room code first');
+  var msg='Join my Commute Planner group! Tap to join directly: '+inviteUrl()+' (or enter Room Code: '+c.room+')';
+  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank','noopener');
 }
 function setNote(v){var n=P().notes;if(v.trim())n[sel]=v;else delete n[sel];save()}
 
@@ -690,19 +785,332 @@ function nextTripCard(){
   return '<div class="next-card" onclick="openDay(\''+k+'\')"><div><small>NEXT TRIP</small><b>'+esc(fmt(d))+'</b><small>'+esc(sub)+'</small></div><span class="next-pill">'+st+'</span></div>';
 }
 
+function setTarget(v){
+  var n=parseInt(v,10);
+  P().work.target=isNaN(n)?10:Math.max(0,Math.min(31,n));
+  save();render();toast('✓ Office target updated');
+}
+function promptTarget(){
+  var cur=(P().work.target!=null)?P().work.target:10;
+  var v=prompt('Monthly office days target (0 to hide):',cur);
+  if(v!==null)setTarget(v);
+}
+
+var IN_HOLIDAYS={
+  '2026-01-01':'New Year’s Day','2026-01-14':'Pongal / Makar Sankranti','2026-01-26':'Republic Day',
+  '2026-03-04':'Holi','2026-03-20':'Eid-ul-Fitr','2026-04-03':'Good Friday','2026-04-14':'Ambedkar Jayanti / Vishu',
+  '2026-05-01':'May Day','2026-05-27':'Bakrid / Eid al-Adha','2026-08-15':'Independence Day',
+  '2026-08-26':'Onam','2026-09-14':'Ganesh Chaturthi','2026-10-02':'Gandhi Jayanti',
+  '2026-10-20':'Dussehra / Vijayadashami','2026-11-08':'Diwali','2026-11-24':'Guru Nanak Jayanti','2026-12-25':'Christmas',
+  '2027-01-01':'New Year’s Day','2027-01-15':'Pongal / Makar Sankranti','2027-01-26':'Republic Day',
+  '2027-03-10':'Eid-ul-Fitr','2027-03-22':'Holi','2027-03-26':'Good Friday','2027-04-14':'Ambedkar Jayanti / Vishu',
+  '2027-05-01':'May Day','2027-08-15':'Independence Day','2027-10-02':'Gandhi Jayanti',
+  '2027-10-09':'Dussehra','2027-10-29':'Diwali','2027-12-25':'Christmas'
+};
+function loadHolidays(){
+  var p=P(),added=0;
+  Object.keys(IN_HOLIDAYS).forEach(function(k){
+    if(!p.marks[k]){p.marks[k]='holiday';added++}
+    if(!p.notes[k])p.notes[k]='🎉 '+IN_HOLIDAYS[k];
+  });
+  save();render();
+  toast(added?'🎉 Added '+added+' Indian holidays!':'🎉 Indian holidays already loaded');
+}
+
+function reqPush(){
+  if(!('Notification' in window))return toast('Browser notifications not supported');
+  Notification.requestPermission().then(function(p){
+    if(p==='granted')toast('🔔 Browser alerts enabled!');
+    else toast('Notification permission '+p);
+    openNf();
+  });
+}
+
+// Cloud Profile Sync (Free via Firebase)
+function genBackupKey(){
+  var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789',s='';
+  for(var i=0;i<8;i++)s+=chars.charAt(Math.floor(Math.random()*chars.length));
+  return s;
+}
+function cloudSave(){
+  var inp=document.getElementById('bkk');
+  var k=(inp&&inp.value.trim()?inp.value:S.bkKey||genBackupKey()).replace(/[^a-zA-Z0-9]/g,'').toUpperCase();
+  if(k.length<4)return toast('Enter a key of at least 4 characters');
+  S.bkKey=k;save();
+  var payload=JSON.stringify({profiles:S.profiles,cur:S.cur,theme:S.theme,fx:S.fx,lang:S.lang,fs:S.fs,acc:S.acc,t:Date.now()});
+  fetch(DEFAULT_DB.replace(/\/+$/,'')+'/backups/'+k+'.json',{method:'PUT',body:payload})
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);drawer();toast('☁️ Saved! Key: '+k)})
+    .catch(function(){toast('⚠ Cloud save failed. Check internet / Firebase rules.')});
+}
+function cloudLoad(){
+  var inp=document.getElementById('bkk');
+  var k=(inp&&inp.value.trim()?inp.value:S.bkKey||'').replace(/[^a-zA-Z0-9]/g,'').toUpperCase();
+  if(!k)return toast('Enter your 8-char backup key first');
+  fetch(DEFAULT_DB.replace(/\/+$/,'')+'/backups/'+k+'.json')
+    .then(function(r){return r.json()})
+    .then(function(data){
+      if(!data||!Array.isArray(data.profiles)||!data.profiles.length)return toast('⚠ No backup found for key '+k);
+      S.profiles=data.profiles;S.cur=data.cur||data.profiles[0].id;
+      if(data.theme)S.theme=data.theme;if(data.fx)S.fx=data.fx;if(data.lang)S.lang=data.lang;if(data.fs)S.fs=data.fs;if(data.acc!=null)S.acc=data.acc;
+      S.bkKey=k;save();applyTheme();applyDisplay();dr(0);render();toast('✓ Profile restored from cloud!');
+    })
+    .catch(function(){toast('⚠ Could not load cloud backup')});
+}
+
+// Expected-City / "Who's in Town Next Week" Prediction from Shared Trips
+function expectedFriendsForDate(k){
+  var m=me(),byUser={};
+  Object.keys(ALL).sort().forEach(function(dStr){
+    var dayObj=ALL[dStr]||{};
+    Object.keys(dayObj).forEach(function(uid){
+      if(uid===m)return;
+      if(!byUser[uid])byUser[uid]=[];
+      byUser[uid].push({d:dStr,r:dayObj[uid]});
+    });
+  });
+  var targetDate=pd(k),res=[];
+  Object.keys(byUser).forEach(function(uid){
+    var list=byUser[uid];
+    var latest=null;
+    for(var i=0;i<list.length;i++){
+      if(list[i].d<=k)latest=list[i];
+    }
+    if(!latest)return;
+    var diff=Math.round((targetDate-pd(latest.d))/864e5);
+    var dest=(latest.r.to||'').trim();
+    if(diff===0){
+      res.push({uid:uid,kind:'travel',d:latest.d,diff:0,r:latest.r});
+    }else if(diff>0&&diff<=7&&dest&&dest!=='Other'&&dest!=='Home'&&dest!=='Work'){
+      res.push({uid:uid,kind:'expected',d:latest.d,diff:diff,city:dest,r:latest.r});
+    }
+  });
+  return res;
+}
+
+function friendsSummaryCard(){
+  var c=CO();if(!c.room)return '';
+  var td=tday(),tdStr=ymd(td),nextWkStr=ymd(add(td,7)),m=me();
+  var expNow=expectedFriendsForDate(tdStr).filter(function(x){return x.kind==='expected'});
+  var expNext=expectedFriendsForDate(nextWkStr).filter(function(x){return x.kind==='expected'});
+  var seenExp={},expList=[];
+  expNow.concat(expNext).forEach(function(x){
+    var key=x.uid+'-'+x.city+'-'+x.d;
+    if(seenExp[key])return;seenExp[key]=1;
+    expList.push(x);
+  });
+
+  var upcoming=[];
+  Object.keys(ALL).sort().forEach(function(k){
+    if(k<tdStr)return;
+    var o=ALL[k]||{};
+    Object.keys(o).forEach(function(uid){
+      if(uid===m)return;
+      upcoming.push({k:k,r:o[uid]});
+    });
+  });
+
+  if(!expList.length&&!upcoming.length)return '';
+  var h='<div class="card"><b style="font-size:15px">👥 Friends’ Trips &amp; Who’s in Town</b>';
+  if(expList.length){
+    h+='<div class="mu" style="margin-top:4px;margin-bottom:2px">Expected at destination (from recent/planned travel):</div>';
+    h+=expList.slice(0,5).map(function(x){
+      var isFuture=x.d>tdStr;
+      var sub=(isFuture?'Travels ':'Arrived ')+esc(fmt(pd(x.d)))+(x.r.bk?' · ✓ Booked':' · ⏳ Planned');
+      return'<div class="fr-row" onclick="openDay(\''+x.d+'\')"><div><b>'+esc(x.r.n)+'</b> → <b>'+esc(x.city)+'</b><div class="mu">'+sub+'</div></div><span class="fr-badge loc">📍 '+(isFuture?'Next wk':'In town')+'</span></div>';
+    }).join('');
+  }
+  if(upcoming.length){
+    h+='<div class="mu" style="margin-top:'+(expList.length?'8':'4')+'px;margin-bottom:2px">Upcoming shared trips (all routes):</div>';
+    h+=upcoming.slice(0,6).map(function(x){
+      var r=x.r,rt=(r.from&&r.to)?(esc(r.from)+' → '+esc(r.to)):('→ '+esc(r.to||'Trip'));
+      return'<div class="fr-row" onclick="openDay(\''+x.k+'\')"><div><b>'+esc(r.n)+'</b> · '+esc(fmt(pd(x.k)))+'<div class="mu">'+rt+(r.tr?' · '+esc(r.tr):'')+'</div></div><span class="fr-badge '+(r.bk?'bk':'go')+'">'+(r.bk?'✓ Booked':'⏳ Going')+'</span></div>';
+    }).join('');
+  }
+  return h+'</div>';
+}
+
+// IRCTC SMS Auto-Parser
+var smsParsed=null;
+function stnName(code){var u=String(code||'').trim().toUpperCase();return STN[u]||u}
+function parseIRCTC(raw){
+  var txt=String(raw||'').trim();if(!txt)return null;
+  var res={cancelled:/cancel(l)?ed/i.test(txt),pnr:'',train:'',doj:'',from:'',to:'',seat:'',fare:''};
+  var pm=txt.match(/(?:PNR[:\s#-]*)(\d{10})/i)||txt.match(/\b(\d{10})\b/);
+  if(pm)res.pnr=pm[1];
+  var tm=txt.match(/(?:TRN|TRAIN|T\.?NO)[:\s#-]*(\d{5}(?:\s+[A-Za-z][A-Za-z\s]{1,22})?)/i)||txt.match(/\b([012]\d{4})\b/);
+  if(tm)res.train=tm[1].replace(/\s*(?:DOJ|ON|FROM|TO|SL|3A|2A|1A|CC|EC|2S|3E)\b.*$/i,'').trim();
+  var dm=txt.match(/(?:DOJ|Date(?:\s+of\s+Journey)?|on)[:\s-]*(\d{1,2})[-\/\s]([A-Za-z]{3}|\d{1,2})[-\/\s](\d{2,4})/i)||txt.match(/\b(\d{1,2})[-\/]([A-Za-z]{3}|\d{1,2})[-\/](\d{2,4})\b/);
+  if(dm){
+    var day=+dm[1],monStr=dm[2],yr=+dm[3];if(yr<100)yr+=2000;
+    var mon=/^\d+$/.test(monStr)?(+monStr-1):(MON[monStr.toLowerCase().slice(0,3)]);
+    if(mon>=0&&mon<=11&&day>=1&&day<=31)res.doj=yr+'-'+String(mon+1).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+  }
+  var bad={DOJ:1,PNR:1,TRN:1,CNF:1,RAC:1,WL:1,PQWL:1,RLWL:1,GNWL:1,TATKAL:1,IRCTC:1,DEP:1,ARR:1,DP:1,SL:1,CC:1,EC:1};
+  var rm=txt.match(/\b(?:from\s+)?([A-Z]{2,5})\s*(?:-|to|→)\s*([A-Z]{2,5})\b/i);
+  if(rm&&!bad[rm[1].toUpperCase()]&&!bad[rm[2].toUpperCase()]){res.from=stnName(rm[1]);res.to=stnName(rm[2])}
+  var sm=txt.match(/Coach[:\s-]*([A-Z0-9]{1,4})[\s,\/-]*(?:Seat|Berth|No)?[:\s-]*(\d{1,3})/i)||txt.match(/\b([ABHSMCEGD][1-9]|S1[0-4]|B1[0-5]|M[1-4]|A[1-5]|H[1-2]|C[1-9]|D[1-9])[\s\/-]+(\d{1,3})\b/);
+  if(sm)res.seat=sm[1].toUpperCase()+' / '+sm[2];
+  var fm=txt.match(/(?:Fare|Rs\.?|INR|₹)[:\s]*(\d+(?:\.\d{1,2})?)/i);
+  if(fm)res.fare=String(Math.round(parseFloat(fm[1])));
+  return res;
+}
+function openSms(){
+  smsParsed=null;
+  var e=document.getElementById('smsm');
+  e.innerHTML='<div class="sheet"><button class="ib x2" onclick="closeSms()">✕</button><b style="font-size:18px">📋 Paste IRCTC SMS</b><div class="mu" style="margin-top:4px">Paste your IRCTC booking or cancellation SMS below. It auto-fills the date, train, route, seat &amp; PNR and shares it with your room.</div><textarea id="sms-in" rows="4" placeholder="Example: PNR:4521896321,TRN:12601,DOJ:20-12-26,3A,MAS-TLY,DP:20:10,B3 42..." oninput="previewSms()"></textarea><div id="sms-prev"></div></div>';
+  e.className='on';
+  setTimeout(function(){var el=document.getElementById('sms-in');if(el)el.focus()},120);
+}
+function closeSms(){document.getElementById('smsm').className=''}
+function previewSms(){
+  var raw=g('sms-in'),pv=document.getElementById('sms-prev');
+  if(!raw.trim()){pv.innerHTML='';smsParsed=null;return}
+  var r=parseIRCTC(raw);smsParsed=r;
+  if(!r||!r.doj){pv.innerHTML='<div class="bx warn">Couldn’t find a journey date (DOJ) yet. Include a date like 20-12-26 or 20-Dec-2026.</div>';return}
+  var h='<div class="bx"><b>'+(r.cancelled?'❌ Cancellation detected':'✅ Booking detected')+'</b>';
+  h+='<div style="margin-top:6px">📅 Date: <b>'+esc(fmt(pd(r.doj)))+'</b> ('+esc(r.doj)+')</div>';
+  if(r.from||r.to)h+='<div>🚆 Route: <b>'+esc(r.from||'?')+' → '+esc(r.to||'?')+'</b></div>';
+  if(r.train)h+='<div>🔢 Train: <b>'+esc(r.train)+'</b></div>';
+  if(r.seat)h+='<div>💺 Coach/Seat: <b>'+esc(r.seat)+'</b></div>';
+  if(r.pnr)h+='<div>🎫 PNR: <b>'+esc(r.pnr)+'</b></div>';
+  if(r.fare)h+='<div>💰 Fare: <b>₹'+esc(r.fare)+'</b></div>';
+  h+='<button class="btn p" onclick="applySms()">'+(r.cancelled?'Remove booking &amp; sync':'✓ Save booking &amp; share with friends')+'</button></div>';
+  pv.innerHTML=h;
+}
+function applySms(){
+  if(!smsParsed||!smsParsed.doj)return;
+  var r=smsParsed,k=r.doj,t=P().trips,o=t[k]||{};
+  if(r.cancelled){t[k]=Object.assign({},o,{going:false,booked:false});save();pub(k);ev(k,'unbook');closeSms();toast('❌ Booking cancelled & synced');render();return}
+  var cs=cities(),destVal=o.dest||'',customVal=o.customDest||'';
+  if(r.to){if(cs.indexOf(r.to)>-1){destVal=r.to;customVal=''}else{destVal='Other';customVal=r.to}}
+  t[k]=Object.assign({},o,{going:true,booked:true,from:r.from||o.from||'',dest:destVal,customDest:customVal,train:r.train||o.train||'',seat:r.seat||o.seat||'',pnr:r.pnr||o.pnr||'',fare:r.fare||o.fare||''});
+  save();pub(k);ev(k,'booked');
+  var d=pd(k),now=new Date();mo=(d.getFullYear()-now.getFullYear())*12+(d.getMonth()-now.getMonth());
+  sel=k;closeSms();render();toast('✓ Synced '+fmt(d)+' to calendar & friends!');
+}
+
+// Gmail Apps Script Generator
+function gmailScriptText(){
+  var c=CO(),p=P();
+  var rm=c.room||'YOUR_ROOM_CODE';
+  var nm=(p.name||'Me').replace(/'/g,"\\'");
+  var co=(p.company||'').replace(/'/g,"\\'");
+  var uid='gmail-'+(c.uid||'u1');
+  return [
+'// Commute Planner - Automatic IRCTC Gmail Sync',
+'// Paste into https://script.google.com and add a 15-min Time-Driven Trigger on syncIRCTC',
+'const DB_URL = "' + DEFAULT_DB + '";',
+'const ROOM   = "' + rm + '";',
+'const MY_ID  = "' + uid + '";',
+'const MY_NAME = "' + nm + '";',
+'const MY_COMPANY = "' + co + '";',
+'',
+'const STN = {MAS:"Chennai",MS:"Chennai",TBM:"Chennai",SBC:"Bangalore",YPR:"Bangalore",SMVB:"Bangalore",TLY:"Thalassery",ERS:"Kochi",ERN:"Kochi",CLT:"Kozhikode",CAN:"Kannur",TVC:"Thiruvananthapuram",TCR:"Thrissur",CBE:"Coimbatore",MDU:"Madurai",MAQ:"Mangalore",SC:"Hyderabad",CSMT:"Mumbai",LTT:"Mumbai",NDLS:"Delhi",PUNE:"Pune"};',
+'const MON = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};',
+'',
+'function syncIRCTC() {',
+'  const props = PropertiesService.getUserProperties();',
+'  const threads = GmailApp.search("from:ticketadmin@irctc.co.in newer_than:60d", 0, 20);',
+'  threads.forEach(th => {',
+'    th.getMessages().forEach(msg => {',
+'      const id = msg.getId();',
+'      if (props.getProperty("done_" + id)) return;',
+'      const txt = msg.getSubject() + "\\n" + msg.getPlainBody();',
+'      const cancelled = /cancel(l)?ed|cancellation/i.test(txt);',
+'      const dm = txt.match(/(?:Date of Journey|DOJ|Journey Date)[^\\d]{0,15}(\\d{1,2})[-\\/\\s]([A-Za-z]{3}|\\d{1,2})[-\\/\\s](\\d{2,4})/i);',
+'      if (!dm) return;',
+'      let yr = parseInt(dm[3], 10); if (yr < 100) yr += 2000;',
+'      const mon = /^\\d+$/.test(dm[2]) ? parseInt(dm[2], 10) - 1 : MON[dm[2].toLowerCase().slice(0, 3)];',
+'      if (mon === undefined || mon < 0 || mon > 11) return;',
+'      const doj = yr + "-" + String(mon + 1).padStart(2, "0") + "-" + String(parseInt(dm[1], 10)).padStart(2, "0");',
+'      const tm = txt.match(/(?:Train No\\.?\\/?Name|Train No\\.?|TRN)[:\\s-]*(\\d{5}[^\\n\\r,]{0,25})/i);',
+'      const train = tm ? tm[1].trim() : "";',
+'      const fm = txt.match(/(?:From|Boarding)[:\\s-]*([A-Za-z\\s]+?)\\s*\\(([A-Z]{2,5})\\)/i);',
+'      const toM = txt.match(/(?:To|Reservation Upto)[:\\s-]*([A-Za-z\\s]+?)\\s*\\(([A-Z]{2,5})\\)/i);',
+'      const fromCity = fm ? (STN[fm[2]] || fm[1].trim()) : "";',
+'      const toCity = toM ? (STN[toM[2]] || toM[1].trim()) : "Trip";',
+'      const tripUrl = DB_URL + "/rooms/" + ROOM + "/trips/" + doj + "/" + MY_ID + ".json";',
+'      const feedUrl = DB_URL + "/rooms/" + ROOM + "/feed.json";',
+'      if (cancelled) {',
+'        UrlFetchApp.fetch(tripUrl, { method: "delete", muteHttpExceptions: true });',
+'        UrlFetchApp.fetch(feedUrl, { method: "post", contentType: "application/json", payload: JSON.stringify({ u: MY_ID, n: MY_NAME, d: doj, a: "unbook", t: Date.now() }), muteHttpExceptions: true });',
+'      } else {',
+'        UrlFetchApp.fetch(tripUrl, { method: "put", contentType: "application/json", payload: JSON.stringify({ n: MY_NAME, c: MY_COMPANY, from: fromCity, to: toCity, tr: train, t: Date.now(), bk: true }), muteHttpExceptions: true });',
+'        UrlFetchApp.fetch(feedUrl, { method: "post", contentType: "application/json", payload: JSON.stringify({ u: MY_ID, n: MY_NAME, d: doj, a: "booked", t: Date.now() }), muteHttpExceptions: true });',
+'      }',
+'      props.setProperty("done_" + id, "1");',
+'    });',
+'  });',
+'}'
+  ].join('\n');
+}
+function copyGmailScript(){
+  var txt=gmailScriptText();
+  try{navigator.clipboard.writeText(txt);toast('✓ Gmail Apps Script copied!')}
+  catch(e){prompt('Copy this script:',txt)}
+}
+
+// Opt-in GPS City Check (Coordinates never saved or sent to Firebase)
+function haversineKm(la1,lo1,la2,lo2){
+  var R=6371,dLa=(la2-la1)*Math.PI/180,dLo=(lo2-lo1)*Math.PI/180;
+  var a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(la1*Math.PI/180)*Math.cos(la2*Math.PI/180)*Math.sin(dLo/2)*Math.sin(dLo/2);
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+function detectMyCity(){
+  if(!('geolocation' in navigator))return toast('Location not supported on this browser');
+  toast('📍 Checking your city…');
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var la=pos.coords.latitude,lo=pos.coords.longitude;
+    var g=S.geo||{},matched=null;
+    Object.keys(g).forEach(function(city){
+      if(haversineKm(la,lo,g[city].la,g[city].lo)<=45)matched=city;
+    });
+    var finishCity=function(cityName){
+      if(!cityName)return toast('Could not resolve city name');
+      S.detectedCity=cityName;save();
+      wxGet(cityName).then(function(d){WXD=Object.assign({city:cityName},d);render();fxApply();toast('📍 Location: '+cityName)}).catch(function(){render();toast('📍 Location: '+cityName)});
+    };
+    if(matched)return finishCity(matched);
+    fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+la+'&longitude='+lo+'&localityLanguage=en')
+      .then(function(r){return r.json()})
+      .then(function(j){
+        var c=(j.city||j.locality||j.principalSubdivision||'').trim();
+        finishCity(c);
+      }).catch(function(){toast('Could not look up city name')});
+  },function(){toast('Location permission denied')},{timeout:8000,maximumAge:600000});
+}
+function locMismatchBanner(){
+  var dc=(S.detectedCity||'').trim();if(!dc||!P().routes.length)return '';
+  var td=tday(),k=ymd(td),dt=dayType(td),r=R0();
+  if(dc.toLowerCase()===r.a.toLowerCase()&&dt==='Home'){
+    return'<div class="loc-ban"><span>📍 You’re in <b>'+esc(dc)+'</b> today (scheduled WFH).</span><button class="pill" onclick="sel=\''+k+'\';setDov(\'O\');toast(\'✓ Marked today as Office\')">🏢 Mark Office</button></div>';
+  }
+  if(dc.toLowerCase()===r.b.toLowerCase()&&dt==='Office'){
+    return'<div class="loc-ban"><span>📍 You’re in <b>'+esc(dc)+'</b> today (scheduled Office).</span><button class="pill" onclick="sel=\''+k+'\';setDov(\'H\');toast(\'✓ Marked today as WFH\')">🏠 Mark WFH</button></div>';
+  }
+  return '';
+}
+
 function monthStats(f,last){
-  var trips=0,booked=0,pending=0,spend=0,cur=new Date(f);
+  var p=P(),trips=0,booked=0,pending=0,spend=0,offDone=0,cur=new Date(f);
   while(cur<=last){
-    var tr=trip(cur),tv=isTravel(cur)||tr.going||tr.booked;
+    var k=ymd(cur),tr=trip(cur),tv=isTravel(cur)||tr.going||tr.booked,mk=markOf(k);
     if(tv){
       trips++;
       if(tr.booked)booked++;else pending++;
       var frVal=parseFloat(tr.fare);if(!isNaN(frVal)&&frVal>0)spend+=frVal;
     }
+    if(p.work.days.indexOf(cur.getDay())>-1&&dayType(cur)==='Office'&&!mk)offDone++;
     cur=add(cur,1);
   }
   var hasSpend=spend>0;
-  return '<div class="stats-bar'+(hasSpend?' four':'')+'"><div class="stat-box"><b>'+trips+'</b><span>Trips</span></div><div class="stat-box"><b style="color:#16a34a">'+booked+'</b><span>Booked</span></div><div class="stat-box"><b style="color:var(--wa)">'+pending+'</b><span>Pending</span></div>'+(hasSpend?'<div class="stat-box"><b>₹'+Math.round(spend).toLocaleString('en-IN')+'</b><span>Fare</span></div>':'')+'</div>';
+  var h='<div class="stats-bar'+(hasSpend?' four':'')+'"><div class="stat-box"><b>'+trips+'</b><span>Trips</span></div><div class="stat-box"><b style="color:#16a34a">'+booked+'</b><span>Booked</span></div><div class="stat-box"><b style="color:var(--wa)">'+pending+'</b><span>Pending</span></div>'+(hasSpend?'<div class="stat-box"><b>₹'+Math.round(spend).toLocaleString('en-IN')+'</b><span>Fare</span></div>':'')+'</div>';
+  var tgt=(p.work.target!=null)?p.work.target:10;
+  if(tgt>0){
+    var pct=Math.min(100,Math.round((offDone/tgt)*100)),met=offDone>=tgt;
+    h+='<div class="att-card"><div class="att-top"><span>🏢 <b>Office Attendance:</b> '+offDone+' / '+tgt+' days '+(met?'<span style="color:#16a34a;font-weight:700">✓ Target met</span>':'')+'</span><button class="pill" style="min-height:28px;padding:3px 10px;font-size:12px" onclick="promptTarget()">Target</button></div><div class="att-bar"><div class="att-fill'+(met?' done':'')+'" style="width:'+pct+'%"></div></div></div>';
+  }
+  return h;
 }
 
 // Calendar Grid
@@ -732,10 +1140,12 @@ function detail(){
   h+='<div class="seg"><button class="'+(t==='Home'?'on':'')+'" onclick="setType(\''+m+'\',\'Home\')">🏠 Home week</button><button class="'+(t==='Office'?'on':'')+'" onclick="setType(\''+m+'\',\'Office\')">🏢 Office week</button></div>';
 
   h+=dayRow(d);h+='<div id="wxd" class="mu" style="margin-top:8px"></div>';
-  // Holiday / Leave Marker
   h+='<div class="seg"><button class="'+(!mk?'on':'')+'" onclick="setMark(\'\')">Regular day</button><button class="'+(mk==='holiday'?'on':'')+'" onclick="setMark(\'holiday\')">🎉 Holiday</button><button class="'+(mk==='leave'?'on':'')+'" onclick="setMark(\'leave\')">🌴 Leave</button></div>';
 
   h+='<div class="row"><label>Notes for this day<textarea id="nt" rows="2" placeholder="Add a note..." oninput="setNote(this.value)">'+esc(P().notes[sel])+'</textarea></label></div>';
+
+  // Always show Friends travelling OR expected in town on ANY selected date
+  h+='<div id="co" class="bx" style="display:none"></div>';
 
   var showTravel=isTravel(d)||tr.going||tr.booked;
   if(!showTravel){
@@ -776,7 +1186,7 @@ function detail(){
     if(trMode(tr)==='Train'&&P().routes.length&&finalDest&&finalDest!=='Other'){
       h+='<div style="margin-top:8px"><a class="btn" href="https://www.ixigo.com/by-train-rail/'+slug(finalOrig)+'-to-'+slug(finalDest)+'-by-train" target="_blank" rel="noopener">🔎 Find trains: '+esc(finalOrig)+' → '+esc(finalDest)+'</a></div>';
     }
-    h+='<div id="co" class="mu" style="margin-top:10px"></div></div>';
+    h+='</div>';
   }
   return h+'</div>';
 }
@@ -784,7 +1194,8 @@ function detail(){
 function render(){
   var p=P();
   document.getElementById('hd').innerHTML='Commute Planner<small>'+esc(p.name)+(p.company?' · '+esc(p.company):'')+'</small>';
-  document.getElementById('app').innerHTML='<div id="wxc">'+wxHtml()+'</div>'+alerts()+nextTripCard()+cal()+(P().travel.length?'<div class="card mu">Tap any date to mark holidays, add notes, or book tickets.</div>':'<div class="card mu">No travel days set yet. Open ☰ → Travel details to choose them.</div>');
+  var qa='<div class="qa-strip"><button class="qa-btn" onclick="openSms()">📋 Paste IRCTC SMS</button><button class="qa-btn" onclick="dr(1);go(\'gmail\')">📧 Gmail Auto-Sync</button></div>';
+  document.getElementById('app').innerHTML='<div id="wxc">'+wxHtml()+'</div>'+locMismatchBanner()+alerts()+qa+nextTripCard()+cal()+friendsSummaryCard()+(P().travel.length?'<div class="card mu">Tap any date to mark holidays, view friends’ trips, or book tickets.</div>':'<div class="card mu">No travel days set yet. Open ☰ → Travel details to choose them.</div>');
   if(dmOpen)showDay();
 }
 
@@ -850,8 +1261,6 @@ addEventListener('online',function(){ofl();if(CO().on){Object.keys(P().trips).fo
 // ===== First-run wizard =====
 function wizNeeded(){var p=P();return !S.onb&&!p.asked&&!Object.keys(p.trips).length}
 function wizOrPopup(){if(wizNeeded()){WZ.n=P().name==='Me'?'':P().name;WZ.c=P().company||'';wiz()}else popup()}
-function wzSet(k,v){var c=CO();if(k==='db')c.db=v.trim();else c.room=v.replace(/[^a-zA-Z0-9]/g,'');save()}
-
 // ===== QR code (byte mode, error level L, versions 1-10) =====
 function qrSvg(text){
  var T=[[7,[[1,19]]],[10,[[1,34]]],[15,[[1,55]]],[20,[[1,80]]],[26,[[1,108]]],[18,[[2,68]]],[20,[[2,78]]],[24,[[2,97]]],[30,[[2,116]]],[18,[[2,68],[2,69]]]],AP=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
@@ -890,41 +1299,113 @@ function qrSvg(text){
  return'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+sz+' '+sz+'" shape-rendering="crispEdges" style="width:100%;max-width:220px;background:#fff;border-radius:8px"><path d="'+dpath+'" fill="#000"/></svg>'}
 // ===== Friends, admin, sharing level =====
 var FRL=false,QRO=false;
-var RULES=JSON.stringify({rules:{".read":false,".write":false,rooms:{"$room":{trips:{".read":true,"$date":{"$uid":{".write":true,".validate":"newData.hasChildren(['n','to','t'])",n:V40,c:V40,to:V40,tr:V40,t:{".validate":"newData.isNumber()"},bk:{".validate":"newData.isBoolean()"},"$other":{".validate":false}}}},feed:{".read":true,"$id":{".write":"!data.exists() && newData.exists()",".validate":"newData.hasChildren(['u','n','d','a','t'])",u:{".validate":"newData.isString() && newData.val().length <= 80"},n:V40,d:{".validate":"newData.isString() && newData.val().length <= 12"},a:{".validate":"newData.isString() && newData.val().length <= 10"},t:{".validate":"newData.isNumber()"},"$other":{".validate":false}}},members:{".read":true,"$m":{".write":true,".validate":"newData.hasChildren(['n','s'])",n:V40,c:V40,s:{".validate":"newData.isNumber()"},u:{".validate":"newData.isNumber()"},a:{".validate":"newData.isBoolean()"},"$other":{".validate":false}}}}}}},null,1);
-function inviteUrl(){var c=CO();return location.origin+location.pathname+'?r='+encodeURIComponent(c.room)+'&d='+encodeURIComponent(c.db)}
-function isAdmin(){var f=FR[me()];return !!(f&&f.a)}
-function hb(u){var c=CO();if(!c.on||!c.db||!c.room)return;var f=FR[me()],ids=Object.keys(FR),m=me(),o={n:P().name,c:c.level==='basic'?'':(P().company||''),s:Date.now()};if(u)o.u=Date.now();
- if((f&&f.a)||(FRL&&!ids.some(function(i){return FR[i].a})&&ids.every(function(i){return i===m})))o.a=true;
- fx(base()+'members/'+m+'.json',{method:'PATCH',body:JSON.stringify(o)}).catch(function(e){csSet(false,e.message)})}
+var RULES=JSON.stringify({rules:{".read":false,".write":false,rooms:{"$room":{trips:{".read":true,"$date":{"$uid":{".write":true,".validate":"newData.hasChildren(['n','to','t'])",n:V40,c:V40,from:V40,to:V40,tr:V40,t:{".validate":"newData.isNumber()"},bk:{".validate":"newData.isBoolean()"},"$other":{".validate":false}}}},feed:{".read":true,"$id":{".write":"!data.exists() && newData.exists()",".validate":"newData.hasChildren(['u','n','d','a','t'])",u:{".validate":"newData.isString() && newData.val().length <= 80"},n:V40,d:{".validate":"newData.isString() && newData.val().length <= 12"},a:{".validate":"newData.isString() && newData.val().length <= 10"},t:{".validate":"newData.isNumber()"},"$other":{".validate":false}}},members:{".read":true,"$m":{".write":true,".validate":"newData.hasChildren(['n','s'])",n:V40,c:V40,s:{".validate":"newData.isNumber()"},u:{".validate":"newData.isNumber()"},a:{".validate":"newData.isBoolean()"},"$other":{".validate":false}}}}}}},null,1);
+function inviteUrl(){var c=CO();return location.origin+location.pathname+'?r='+encodeURIComponent(c.room)}
+function isAdmin(){var c=CO(),f=FR[me()];return !!((f&&f.a)||(c.room&&c.adminRoom===c.room))}
+function hb(u){
+  var c=CO();if(!c.on||!c.db||!c.room)return;
+  var f=FR[me()],ids=Object.keys(FR),m=me(),o={n:P().name,c:c.level==='basic'?'':(P().company||''),s:Date.now()};
+  if(u)o.u=Date.now();
+  var noAdminYet=FRL&&!ids.some(function(i){return FR[i]&&FR[i].a});
+  if((f&&f.a)||(c.adminRoom===c.room)||(noAdminYet&&(ids.length===0||(ids.length===1&&ids[0]===m)))){
+    o.a=true;c.adminRoom=c.room;save();
+  }
+  fx(base()+'members/'+m+'.json',{method:'PATCH',body:JSON.stringify(o)}).catch(function(e){csSet(false,e.message)});
+}
 function setLevel(v){var c=CO();c.level=v;save();Object.keys(P().trips).forEach(pub);hb(true);drawer()}
-function friends(){var c=CO();if(!c.db||!c.room)return'<div class="mu">Add the database URL and room code above to see your friends.</div>';var ids=Object.keys(FR).sort(function(a,b){return(FR[b].s||0)-(FR[a].s||0)}),m=me(),ad=isAdmin();
- if(!ids.length)return'<div class="mu">No friends have joined yet. Send them your invite link or QR code. They appear here once they turn on “Share my booked tickets”.</div>';
- return ids.map(function(i){var f=FR[i],on=Date.now()-(f.s||0)<70000;return'<div class="tr" style="display:flex;gap:10px;align-items:center"><span class="ico-badge ic-blue" style="font-weight:800">'+esc(ini(f.n))+'</span><div style="flex:1;min-width:0"><b>'+esc(f.n)+(i===m?' (you)':'')+(f.a?' 👑':'')+'</b>'+(f.c?' <span class="mu">· '+esc(f.c)+'</span>':'')+'<div class="mu">'+(on?'<span style="color:#16a34a;font-weight:700">● Online now</span>':'Last seen '+esc(ago(f.s||0)))+(f.u?' · updated '+esc(ago(f.u)):'')+'</div></div>'+(ad&&i!==m?'<button class="x" onclick="rmFriend(\''+i+'\')">Remove</button>':'')+'</div>'}).join('')}
-function rmFriend(id){var f=FR[id];if(!f||!confirm('Remove '+f.n+' from the room and delete their shared bookings?'))return;
- fetch(base()+'members/'+id+'.json',{method:'DELETE'}).catch(function(){});Object.keys(ALL).forEach(function(k){if(ALL[k]&&ALL[k][id])fetch(cu(k)+'/'+id+'.json',{method:'DELETE'}).catch(function(){})});setTimeout(syncCo,600);toast('Removed '+f.n)}
-function newRoom(){if(!confirm('Create a new room code? Everyone must open your new invite link to stay connected. Anyone who only has the old link will no longer see your bookings.'))return;
- var c=CO();c.room=Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,8);save();ALL={};FR={};NF=[];lastH='';FRL=false;hb(true);Object.keys(P().trips).forEach(pub);render();drawer();toast('New room created. Share the new invite link or QR code.')}
+function friends(){
+  var c=CO();if(!c.room)return'<div class="mu">Create a room or enter a friend’s room code above to see members.</div>';
+  var ids=Object.keys(FR).sort(function(a,b){return(FR[b].s||0)-(FR[a].s||0)}),m=me(),ad=isAdmin();
+  if(!ids.length)return'<div class="mu">No one else has joined yet. Tap <b>Invite on WhatsApp</b>, <b>Copy invite link</b>, or show the <b>QR code</b> to add friends!</div>';
+  return ids.map(function(i){
+    var f=FR[i],on=Date.now()-(f.s||0)<70000;
+    return'<div class="tr" style="display:flex;gap:10px;align-items:center"><span class="ico-badge ic-blue" style="font-weight:800">'+esc(ini(f.n))+'</span><div style="flex:1;min-width:0"><b>'+esc(f.n)+(i===m?' (you)':'')+(f.a?' 👑':'')+'</b>'+(f.c?' <span class="mu">· '+esc(f.c)+'</span>':'')+'<div class="mu">'+(on?'<span style="color:#16a34a;font-weight:700">● Online now</span>':'Last seen '+esc(ago(f.s||0)))+(f.u?' · updated '+esc(ago(f.u)):'')+'</div></div>'+(ad&&i!==m?'<button class="x" style="color:#ef4444;border-color:rgba(239,68,68,.4)" onclick="rmFriend(\''+i+'\')">Remove</button>':'')+'</div>';
+  }).join('');
+}
+function rmFriend(id){
+  var f=FR[id];if(!f||!confirm('Remove '+f.n+' from the room and delete their shared bookings?'))return;
+  fetch(base()+'members/'+id+'.json',{method:'DELETE'}).catch(function(){});
+  Object.keys(ALL).forEach(function(k){if(ALL[k]&&ALL[k][id])fetch(cu(k)+'/'+id+'.json',{method:'DELETE'}).catch(function(){})});
+  delete FR[id];drawer();setTimeout(syncCo,500);toast('Removed '+f.n);
+}
+function newRoom(){
+  if(!confirm('Create a brand-new room code? Everyone will need your new invite link or room code to join.'))return;
+  createRoom();
+}
 function nudge(k){var d=pd(k),o=ALL[k]||{},m=me(),n=Object.keys(o).filter(function(i){return i!==m&&!o[i].bk}).map(function(i){return o[i].n});if(!n.length)return;
  window.open('https://wa.me/?text='+encodeURIComponent('Hey '+n.join(', ')+', have you booked your ticket for '+fmt(d)+' yet?'+(trip(d).booked?' I have ✓':'')),'_blank')}
 function cabMsg(k){var d=pd(k);window.open('https://wa.me/?text='+encodeURIComponent('We are on the same train on '+fmt(d)+' ('+(trip(d).train||'')+'). Want to share a cab from the station?'),'_blank')}
-function loadCo(){var el=document.getElementById('co');if(!el||!sel)return;var c=CO();
- if(!c.db||!c.room){el.textContent='👥 Add your colleague room in the ☰ menu to see who is travelling.';return}
- if(CS.ok===false){el.innerHTML='<span class="warn">⚠ Sharing is not working: '+esc(CS.msg)+'</span>';return}
- var k=sel,d=pd(k),o=ALL[k]||{},m=me(),dest=destOf(d),ids=Object.keys(o),b=ids.filter(function(i){return o[i].bk}).length,mine=(trip(d).train||'').trim().toLowerCase();
- ids.sort(function(x,y){return(o[y].bk?1:0)-(o[x].bk?1:0)});
- var h=ids.length?'👥 <b>'+b+' of '+ids.length+' travelling on '+esc(fmt(d))+' '+(b===1?'has':'have')+' booked</b>'+ids.map(function(i){var r=o[i];return'<div>'+(r.bk?'✓':'⏳')+' '+(i===m?'You':esc(r.n))+(r.c&&i!==m?' ('+esc(r.c)+')':'')+' → '+esc(r.to)+((r.to||'').toLowerCase()===dest.toLowerCase()?' <span class="mu">· same place</span>':'')+(r.tr?' · '+esc(r.tr):'')+(r.bk?'':' · not booked yet')+'</div>'}).join(''):'👥 Nobody has shared a trip for '+esc(fmt(d))+' yet.'+(c.on?'':' Turn on sharing in the ☰ menu to share yours.');
- var np=ids.filter(function(i){return i!==m&&!o[i].bk});
- if(np.length)h+='<button class="btn sm" onclick="nudge(\''+k+'\')">💬 Nudge '+np.length+' friend'+(np.length>1?'s':'')+' who haven’t booked</button>';
- var st=mine?ids.filter(function(i){return i!==m&&(o[i].tr||'').trim().toLowerCase()===mine}).map(function(i){return o[i].n}):[];
- if(st.length)h+='<div style="margin-top:8px">🚖 Same train as <b>'+esc(st.join(', '))+'</b>. Share a cab from the station?</div><button class="btn sm" onclick="cabMsg(\''+k+'\')">💬 Ask to share a cab</button>';
- el.innerHTML=h}
-function coUI(){var c=CO(),ok=c.db&&c.room,ad=isAdmin();
- return'<h3>Colleagues</h3><div class="mu">See who is travelling and who has booked on each date. Your trips are shared only if you turn this on.</div><div class="row"><label>Database URL<input id="cdb" value="'+esc(c.db)+'" placeholder="https://xxx-default-rtdb.firebaseio.com" onchange="coSave(CO().on)"></label><label>Room code<input id="crm" value="'+esc(c.room)+'" onchange="coSave(CO().on)"></label></div><label class="ck"><input type="checkbox" '+(c.on?'checked':'')+' onchange="coSave(this.checked)">Share my booked tickets</label><div class="row"><label>What friends see<select onchange="setLevel(this.value)"><option value="full"'+(c.level!=='basic'?' selected':'')+'>Full: name, company, place, train</option><option value="basic"'+(c.level==='basic'?' selected':'')+'>Basic: name, place and booked status</option></select></label></div><div id="cs" style="margin-top:10px">'+csHtml()+'</div><h3>Friends in this room</h3><div id="fl">'+friends()+'</div><button class="btn p" onclick="coInvite()">🔗 Copy invite link</button>'+(ok?'<button class="btn" onclick="QRO=!QRO;drawer()">📱 '+(QRO?'Hide':'Show')+' QR code</button>'+(QRO?'<div class="qrb">'+qrSvg(inviteUrl())+'</div><div class="mu">Friends scan this with their phone camera.</div>':''):'')+(ad?'<h3>Room admin 👑</h3><div class="mu">You created this room. Use Remove next to a friend to delete their entry. To lock out anyone who only has the old link, create a new room code.</div><button class="btn" onclick="newRoom()">🔑 Create new room code</button>':'')+'<button class="btn" onclick="coTest()">🩺 Test connection</button><div id="ct" class="mu" style="margin-top:6px"></div><button class="btn" onclick="copyRules()">📋 Copy Firebase rules</button><div class="mu" style="margin-top:6px">If a test says “Permission denied”: Firebase › Realtime Database › Rules, select all, paste the copied rules, tap Publish. Rules changed in this version, so publish them again.</div>'}
-
+function loadCo(){
+  var el=document.getElementById('co');if(!el||!sel)return;var c=CO();
+  var k=sel,d=pd(k),o=ALL[k]||{},m=me(),dest=destOf(d),ids=Object.keys(o),b=ids.filter(function(i){return o[i].bk}).length,mine=(trip(d).train||'').trim().toLowerCase();
+  var exp=expectedFriendsForDate(k).filter(function(x){return x.kind==='expected'});
+  if(!c.room){
+    if(isTravel(d)||trip(d).going||trip(d).booked){el.style.display='block';el.textContent='👥 Create or join a room in ☰ → Colleagues to see who is travelling.';}
+    else el.style.display='none';
+    return;
+  }
+  if(CS.ok===false){el.style.display='block';el.innerHTML='<span class="warn">⚠ Sharing is not working: '+esc(CS.msg)+'</span>';return}
+  if(!ids.length&&!exp.length){
+    if(isTravel(d)||trip(d).going||trip(d).booked){el.style.display='block';el.innerHTML='<span class="mu">👥 Nobody has shared a trip for '+esc(fmt(d))+' yet.'+(c.on?'':' Turn on sharing in ☰ → Colleagues to share yours.')+'</span>';}
+    else el.style.display='none';
+    return;
+  }
+  el.style.display='block';
+  ids.sort(function(x,y){return(o[y].bk?1:0)-(o[x].bk?1:0)});
+  var h='';
+  if(ids.length){
+    h+='👥 <b>'+b+' of '+ids.length+' travelling on '+esc(fmt(d))+' '+(b===1?'has':'have')+' booked</b>';
+    h+=ids.map(function(i){
+      var r=o[i],rt=(r.from&&r.to)?(esc(r.from)+' → '+esc(r.to)):('→ '+esc(r.to));
+      return'<div style="margin-top:4px">'+(r.bk?'✓':'⏳')+' <b>'+(i===m?'You':esc(r.n))+'</b>'+(r.c&&i!==m?' ('+esc(r.c)+')':'')+' '+rt+((r.to||'').toLowerCase()===dest.toLowerCase()?' <span class="mu">· same place</span>':'')+(r.tr?' · '+esc(r.tr):'')+(r.bk?'':' · not booked yet')+'</div>';
+    }).join('');
+    var np=ids.filter(function(i){return i!==m&&!o[i].bk});
+    if(np.length)h+='<button class="btn sm" onclick="nudge(\''+k+'\')">💬 Nudge '+np.length+' friend'+(np.length>1?'s':'')+' who haven’t booked</button>';
+    var st=mine?ids.filter(function(i){return i!==m&&(o[i].tr||'').trim().toLowerCase()===mine}).map(function(i){return o[i].n}):[];
+    if(st.length)h+='<div style="margin-top:8px">🚖 Same train as <b>'+esc(st.join(', '))+'</b>. Share a cab from the station?</div><button class="btn sm" onclick="cabMsg(\''+k+'\')">💬 Ask to share a cab</button>';
+  }
+  if(exp.length){
+    h+='<div style="margin-top:'+(ids.length?'10px;padding-top:8px;border-top:1px solid var(--bd)':'0')+'"><b>📍 Expected in town (from recent trips)</b>';
+    h+=exp.map(function(x){
+      return'<div style="margin-top:4px">📍 <b>'+esc(x.r.n)+'</b> expected in <b>'+esc(x.city)+'</b> <span class="mu">(travelled '+esc(fmt(pd(x.d)))+(x.r.bk?' · ✓ booked':' · planned')+')</span></div>';
+    }).join('')+'</div>';
+  }
+  el.innerHTML=h;
+}
+function coUI(){
+  var c=CO(),ok=!!c.room,ad=isAdmin();
+  var h='<h3>Colleagues</h3><div class="mu">Create your own room with a Room Code, or join a friend’s room—no database URL needed.</div>';
+  if(!ok){
+    h+='<button class="btn p" style="margin-top:10px" onclick="createRoom()">✨ Create my own room</button>';
+    h+='<div class="mu" style="text-align:center;margin:10px 0 4px">— or join an existing room —</div>';
+    h+='<div class="row"><label>Friend’s room code<input id="crm" placeholder="e.g. K8M4P2" style="text-transform:uppercase;letter-spacing:1px;font-weight:700"></label></div>';
+    h+='<button class="btn" onclick="joinRoom()">🚪 Join room</button>';
+  }else{
+    h+='<div class="bx" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><span class="mu">Active Room Code</span><div style="font-size:20px;font-weight:800;letter-spacing:2px">'+esc(c.room)+'</div></div><span class="st-pill on">'+(ad?'👑 Room Admin':'● Member')+'</span></div>';
+    h+='<label class="ck"><input type="checkbox" '+(c.on?'checked':'')+' onchange="coSave(this.checked)">Share my booked tickets</label>';
+    h+='<div class="row"><label>What friends see<select onchange="setLevel(this.value)"><option value="full"'+(c.level!=='basic'?' selected':'')+'>Full: name, company, place, train</option><option value="basic"'+(c.level==='basic'?' selected':'')+'>Basic: name, place and booked status</option></select></label></div>';
+    h+='<div id="cs" style="margin-top:10px">'+csHtml()+'</div>';
+    h+='<h3>Add friends to this room</h3>';
+    h+='<button class="btn wa-btn" onclick="coWhatsApp()">💬 Invite on WhatsApp</button>';
+    h+='<div class="seg"><button onclick="coInvite()">🔗 Copy invite link</button><button onclick="QRO=!QRO;drawer()">📱 '+(QRO?'Hide':'Show')+' QR code</button></div>';
+    if(QRO)h+='<div style="text-align:center"><div class="qrb">'+qrSvg(inviteUrl())+'</div><div class="mu">Friends scan this camera QR to join instantly.</div></div>';
+    h+='<h3>People in this room</h3><div id="fl">'+friends()+'</div>';
+    if(ad){
+      h+='<h3>Room admin 👑</h3><div class="mu">You created this room. Tap <b>Remove</b> next to any friend to remove them, or generate a new room code below.</div>';
+      h+='<button class="btn" onclick="newRoom()">🔑 Create new room code</button>';
+    }
+    h+='<h3>Switch or join another room</h3><div class="row"><label>Room code<input id="crm" value="'+esc(c.room)+'" style="text-transform:uppercase;letter-spacing:1px;font-weight:700"></label></div><button class="btn" onclick="joinRoom()">Switch room</button>';
+  }
+  h+='<details style="margin-top:14px"><summary class="mu" style="cursor:pointer;font-weight:600">⚙️ Connection test &amp; Firebase rules</summary><div style="margin-top:8px"><button class="btn" onclick="coTest()">🩺 Test connection</button><div id="ct" class="mu" style="margin-top:6px"></div><button class="btn" onclick="copyRules()">📋 Copy Firebase rules</button><div class="mu" style="margin-top:6px">If a test says “Permission denied”: open Firebase › Realtime Database › Rules, paste the copied rules, and tap Publish.</div></div></details>';
+  return h;
+}
 // ===== Route helpers =====
 function R0(){var r=P().routes;return r&&r.length?r[0]:{a:'Work',b:'Home'}}
 function delRoute(i){P().routes.splice(i,1);save();drawer();render()}
 function trainsFor(d){var k=d.toLowerCase(),o=[];Object.keys(TR).forEach(function(x){if(x.toLowerCase()===k)o=o.concat(TR[x])});P().saved.forEach(function(t){if((t.r||'').toLowerCase()===k)o.push([t.no,t.name,t.dep,t.arr])});return o}
+function wzSet(k,v){var c=CO();c.db=DEFAULT_DB;c.room=v.replace(/[^a-zA-Z0-9]/g,'').toUpperCase();save()}
+function wzCreateRoom(){var c=CO();c.db=DEFAULT_DB;c.room=genRoomCode();c.adminRoom=c.room;WZ.sh=true;save();wiz()}
+
 // ===== Welcome wizard (4 steps) =====
 var WZ={s:1,n:'',c:'',t:'Office',h:'',o:'',m:'alt',sh:true,ld:0,res:null};
 function wzRoute(a,b){var p=P();p.routes=[{a:a,b:b}];save();WZ.ld=1;WZ.res=null;wiz();
@@ -940,17 +1421,17 @@ function wiz(){var c=CO(),e=document.getElementById('wz'),h='<div class="card wz
  if(WZ.s===1)h+='<b style="font-size:21px">Welcome 👋</b><div class="mu">Set up your commute planner in 4 quick steps.</div><div class="row"><label>Your name<input value="'+esc(WZ.n)+'" oninput="WZ.n=this.value"></label><label>Company<input value="'+esc(WZ.c)+'" oninput="WZ.c=this.value"></label></div><b style="display:block;margin-top:14px">This week, are you…</b><div class="seg"><button class="pc O'+(WZ.t==='Office'?' on':'')+'" onclick="WZ.t=\'Office\';wiz()">🏢 In office</button><button class="pc H'+(WZ.t==='Home'?' on':'')+'" onclick="WZ.t=\'Home\';wiz()">🏠 WFH</button></div>';
  if(WZ.s===2)h+='<b style="font-size:19px">How often are you in the office?</b>'+MODES.filter(function(m){return m[0]!=='months'}).map(function(m){return'<button class="mode'+(WZ.m===m[0]?' on':'')+'" onclick="WZ.m=\''+m[0]+'\';wiz()"><span class="mi2">'+m[1]+'</span><span><b>'+m[2]+'</b><br><span class="mu">'+m[3]+'</span></span></button>'}).join('')+'<div class="mu" style="margin-top:8px">You can pick months or paint exact days later in the menu.</div>';
  if(WZ.s===3)h+='<b style="font-size:19px">Which route do you travel most?</b><div class="mu">We’ll look up trains for it and add them to Travel details.</div><div class="row"><label>From (home town)<input list="city-list" placeholder="e.g. Kochi" value="'+esc(WZ.h)+'" oninput="WZ.h=this.value"></label><label>To (work city)<input list="city-list" placeholder="e.g. Bangalore" value="'+esc(WZ.o)+'" oninput="WZ.o=this.value"></label></div>';
- if(WZ.s===4){var ok=c.db&&c.room;h+='<b style="font-size:19px">Invite friends (optional)</b><div class="mu">See who travels and who has booked. Skip this to use it alone.</div><div class="row"><label>Database URL<input value="'+esc(c.db)+'" placeholder="https://xxx-default-rtdb.firebaseio.com" onchange="wzSet(\'db\',this.value);wiz()"></label><label>Room code<input value="'+esc(c.room)+'" onchange="wzSet(\'room\',this.value);wiz()"></label></div>'+(ok?'<label class="ck"><input type="checkbox" '+(WZ.sh?'checked':'')+' onchange="WZ.sh=this.checked">Share my booked tickets with this room</label><div class="qrb">'+qrSvg(inviteUrl())+'</div><div class="mu">Friends scan this QR code to join.</div>':'')}
+ if(WZ.s===4){var ok=!!c.room;h+='<b style="font-size:19px">Connect with friends (optional)</b><div class="mu">Create a room code or enter a friend’s room code to see who travels and who has booked.</div>'+(ok?'':'<button class="btn p" style="margin-top:10px" onclick="wzCreateRoom()">✨ Create my own room code</button>')+'<div class="row"><label>Room code<input value="'+esc(c.room)+'" placeholder="e.g. K8M4P2" style="text-transform:uppercase;letter-spacing:1px;font-weight:700" onchange="wzSet(\'room\',this.value);wiz()"></label></div>'+(ok?'<label class="ck"><input type="checkbox" '+(WZ.sh?'checked':'')+' onchange="WZ.sh=this.checked">Share my booked tickets with this room</label><div style="text-align:center"><div class="qrb">'+qrSvg(inviteUrl())+'</div><div class="mu">Friends scan this QR code or enter code <b>'+esc(c.room)+'</b> to join.</div></div>':'')}
  h+='<div class="seg" style="margin-top:14px">'+(WZ.s>1?'<button onclick="WZ.s--;wiz()">‹ Back</button>':'')+(WZ.s===3?'<button onclick="WZ.s=4;wiz()">Skip</button><button class="on" onclick="wizNext()">Search trains ›</button>':WZ.s<4?'<button class="on" onclick="wizNext()">Next ›</button>':'<button onclick="wizFinish()">Skip</button><button class="on" onclick="wizFinish()">✓ Finish</button>')+'</div></div>';
  e.innerHTML=h;e.className='on'}
 function wizFinish(){var p=P(),c=CO();p.name=(WZ.n||'').trim()||'Me';p.company=(WZ.c||'').trim();
- p.pat={mode:WZ.m,off:1,home:WZ.m==='cycle'?3:1,months:[]};if(c.db&&c.room&&WZ.sh){c.on=true;hb(true)}S.onb=true;save();document.getElementById('wz').className='';setType(ymd(sun(new Date())),WZ.t);syncCo();wxRefresh();toast('✅ All set. You can change everything in the menu.')}
+ p.pat={mode:WZ.m,off:1,home:WZ.m==='cycle'?3:1,months:[]};c.db=DEFAULT_DB;if(c.room&&WZ.sh){c.on=true;hb(true)}S.onb=true;save();document.getElementById('wz').className='';setType(ymd(sun(new Date())),WZ.t);syncCo();wxRefresh();toast('✅ All set. You can change everything in the menu.')}
 // ===== Weather (Open-Meteo, free, no key) =====
 var WXD=null,WXQ={},WXF={};
 function wxKind(c){return c<=1?'clear':(c<=3||c===45||c===48)?'cloud':((c>=71&&c<=77)||c===85||c===86)?'snow':'rain'}
 function wxTxt(c){return c===0?'Clear':c===1?'Mostly clear':c===2?'Partly cloudy':c===3?'Cloudy':c<=48?'Foggy':c<=57?'Drizzle':c<=67?'Rainy':c<=77?'Snow':c<=82?'Showers':c<=86?'Snow showers':'Thunderstorm'}
 function wxIco(c){var k=wxKind(c);return k==='clear'?'☀️':k==='cloud'?'☁️':k==='snow'?'❄️':c>=95?'⛈️':'🌧️'}
-function wxPlace(){var r=P().routes;if(!r||!r.length)return null;return typ(ymd(sun(new Date())))==='Office'?r[0].a:r[0].b}
+function wxPlace(){if(S.detectedCity)return S.detectedCity;var r=P().routes;if(!r||!r.length)return null;return typ(ymd(sun(new Date())))==='Office'?r[0].a:r[0].b}
 var WXE={},WXALIAS={banglore:'Bangalore',bangaluru:'Bangalore',bengaluru:'Bangalore',cochin:'Kochi',calicut:'Kozhikode',trivandrum:'Thiruvananthapuram',madras:'Chennai',bombay:'Mumbai',tellicherry:'Thalassery',mangalore:'Mangaluru',ernakulam:'Kochi'};
 function wxGeo(c){var g=S.geo=S.geo||{};if(g[c])return Promise.resolve(g[c]);var q=WXALIAS[c.trim().toLowerCase()]||c.trim();
  return fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name='+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(j){var x=j.results&&j.results[0];if(!x)throw 0;g[c]={la:x.latitude,lo:x.longitude};save();return g[c]})}
@@ -958,8 +1439,8 @@ function wxGet(c){var w=S.wx=S.wx||{},k=w[c];if(k&&Date.now()-k.t<36e5)return Pr
  return WXQ[c]=wxGeo(c).then(function(g){return fetch('https://api.open-meteo.com/v1/forecast?latitude='+g.la+'&longitude='+g.lo+'&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=14&timezone=auto')}).then(function(r){return r.json()}).then(function(j){
   var d={cur:{t:Math.round(j.current.temperature_2m),c:j.current.weather_code},days:{}};j.daily.time.forEach(function(k,i){d.days[k]={c:j.daily.weather_code[i],hi:Math.round(j.daily.temperature_2m_max[i]),lo:Math.round(j.daily.temperature_2m_min[i])}});
   w[c]={t:Date.now(),d:d};save();delete WXQ[c];delete WXE[c];return d}).catch(function(e){WXF[c]=Date.now();WXE[c]=e===0?'nf':'net';delete WXQ[c];throw e})}
-function wxHtml(){var pl=wxPlace();if(!pl)return'';
- if(WXD&&WXD.city===pl){var c=WXD.cur;return'<div class="wxp"><span style="font-size:20px">'+wxIco(c.c)+'</span><span>Today in <b>'+esc(pl)+'</b></span><span style="margin-left:auto"><b>'+c.t+'°C</b> · '+wxTxt(c.c)+'</span></div>'}
+function wxHtml(){var pl=wxPlace();if(!pl)return'<div class="wxp"><span style="font-size:20px">📍</span><span>Auto-detect your city for live weather</span><button class="pill" style="margin-left:auto" onclick="detectMyCity()">Detect city</button></div>';
+ if(WXD&&WXD.city===pl){var c=WXD.cur;return'<div class="wxp"><span style="font-size:20px">'+wxIco(c.c)+'</span><span>Today in <b>'+esc(pl)+'</b></span><span style="margin-left:auto;display:flex;align-items:center;gap:6px"><b>'+c.t+'°C</b> · '+wxTxt(c.c)+'<button class="pill" style="min-height:28px;padding:2px 8px;font-size:11px" onclick="detectMyCity()" title="Detect GPS city">📍</button></span></div>'}
  var e=WXE[pl];if(!e)return'<div class="wxp"><span style="font-size:20px">🌤</span><span>Checking the weather in <b>'+esc(pl)+'</b>…</span></div>';
  return'<div class="wxp"><span style="font-size:20px">🌤</span><span>'+(e==='nf'?'Can’t find “'+esc(pl)+'”. Check its spelling in Travel details.':'Weather for <b>'+esc(pl)+'</b> isn’t loading. It needs internet and the live app link, not a preview.')+'</span><button class="pill" style="margin-left:auto" onclick="WXF={};WXE={};wxRefresh()">Retry</button></div>'}
 function wxChip(){var e=document.getElementById('wxc');if(e)e.innerHTML=wxHtml()}
@@ -1019,7 +1500,7 @@ function dispUI(){var L=[['en','English'],['ta','தமிழ்'],['ml','മല
  return'<h3>Background effects</h3><div class="seg">'+X.map(function(x){return'<button class="'+((S.fx||'both')===x[0]?'on':'')+'" onclick="setFx(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div><div class="mu" style="margin-top:6px"><b>Both</b> shows your city’s live sky (sun, clouds, rain) and seasonal effects (snow in winter, flowers in spring, rain in monsoon, leaves in autumn) at the same time alongside the live temperature card. Weather comes from Open-Meteo and only the city name is sent.</div><h3>Language</h3><div class="seg">'+L.map(function(x){return'<button class="'+((S.lang||'en')===x[0]?'on':'')+'" onclick="setLang(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div><div class="mu" style="margin-top:6px">Main menus and buttons are translated. Longer messages stay in English for now. Tell me any wording to improve.</div><h3>Text size</h3><div class="seg">'+F.map(function(x){return'<button class="'+((S.fs||'n')===x[0]?'on':'')+'" onclick="setFs(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div><h3>Easier to read</h3><label class="ck"><input type="checkbox" '+(S.acc?'checked':'')+' onchange="togAcc(this.checked)">Show O / H letters on days (not only colours)</label>'}
 
 applyDisplay();ofl();new MutationObserver(function(ms){if(!S.lang||S.lang==='en')return;ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===3){if(n.__o===undefined)n.__o=n.nodeValue;var t=trTxt(n.__o);if(t!==n.nodeValue)n.nodeValue=t}else if(n.nodeType===1)trAll(n)})})}).observe(document.body,{childList:true,subtree:true});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
-render();wizOrPopup();wxRefresh();setInterval(wxRefresh,1800000);fxApply();syncCo();setInterval(syncCo,5000);hb();setInterval(hb,30000);
+render();wizOrPopup();if(JOINED_MSG){hb(true);toast('👥 Joined room '+JOINED_MSG+'!')}wxRefresh();setInterval(wxRefresh,1800000);fxApply();syncCo();setInterval(syncCo,5000);hb();setInterval(hb,30000);
 </script>
 </body>
 </html>
